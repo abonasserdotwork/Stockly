@@ -148,9 +148,9 @@ Create `server/.env` for backend configuration:
 ```
 PORT=5000
 CLIENT_URL=http://localhost:5173
-MONGO_URI="mongodb+srv://abdaltwabsayed89_db_user:xpri1GWTDir5hLDT@stockly.7hhitwd.mongodb.net"
-ACCESS_TOKEN_SECRET=7c9f2a6e4b1d8f03a5c7e9b2d4f6180c9a3e5b7d1f6c2a8e4d0b9f3c7a1e5d62
-REFRESH_TOKEN_SECRET=d1f6c2a8e4d0b9f3c7a1e5d62c9f2a6e4b1d8f03a5c7e9b2d4f6180c9a3e5b7
+MONGO_URI="mongodb+srv://<user>.mongodb.net/stockly"
+ACCESS_TOKEN_SECRET=Secret_Token
+REFRESH_TOKEN_SECRET=Secret_Refresh_Token
 NODE_ENV=development
 ```
 

@@ -10,7 +10,6 @@ coverage/
 # Local environment configuration
 .env
 .env.*
-!.env.example
 
 # Logs
 logs/

@@ -10,6 +10,7 @@ import Overview from "../pages/dashboard/Overview";
 import Categories from "../pages/dashboard/Categories";
 import ProtectedRoute from "../routes/ProtectedRoute";
 import Products from "../pages/dashboard/Products";
+import Reports from "../pages/dashboard/Reports";
 
 export default function AppRoutes() {
   return (
@@ -26,6 +27,7 @@ export default function AppRoutes() {
           <Route path="inventory" element={<Inventory />} />
           <Route path="categories" element={<Categories />} />
           <Route path="products" element={<Products />} />
+          <Route path="reports" element={<Reports />} />
         </Route>
       </Route>
 

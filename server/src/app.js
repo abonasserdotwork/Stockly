@@ -38,6 +38,7 @@ apiRouter.use("/auth", authRoutes);
 apiRouter.use("/categories", require("./routes/category.routes.js"));
 apiRouter.use("/products", require("./routes/product.routes.js"));
 apiRouter.use("/stock", require("./routes/stock.routes.js"));
+apiRouter.use("/reports", require("./routes/report.routes.js"));
 
 
 //ERROR HANDLING MIDDLEWARES

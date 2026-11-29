@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Product = require("../models/product.model.js");
 const Category = require("../models/category.model.js");
+const Supplier = require("../models/supplier.model.js");
 const { recordInitialStock } = require("../services/stock.service.js");
 
 const SORTS = {
@@ -28,6 +29,13 @@ const checkId = (req, res) => {
 const categoryExists = async (id, res) => {
   if (await Category.exists({ _id: id })) return true;
   res.status(400).json({ success: false, message: "Category not found" });
+  return false;
+};
+
+const supplierExists = async (id, res) => {
+  if (!id) return true;
+  if (await Supplier.exists({ _id: id })) return true;
+  res.status(400).json({ success: false, message: "Supplier not found" });
   return false;
 };
 
@@ -68,6 +76,7 @@ const getProducts = async (req, res) => {
   const [products, total] = await Promise.all([
     Product.find(filter)
       .populate("category", "name")
+      .populate("supplier", "name")
       .sort(SORTS[sort] ?? SORTS["-createdAt"])
       .skip((page - 1) * limit)
       .limit(limit),
@@ -84,7 +93,9 @@ const getProducts = async (req, res) => {
 // Returns one product by ID, including its category name.
 const getProduct = async (req, res) => {
   if (!checkId(req, res)) return;
-  const product = await Product.findById(req.params.id).populate("category", "name");
+  const product = await Product.findById(req.params.id)
+    .populate("category", "name")
+    .populate("supplier", "name");
   if (!product) return res.status(404).json({ success: false, message: "Product not found" });
   return res.status(200).json({ success: true, data: product });
 };
@@ -92,6 +103,7 @@ const getProduct = async (req, res) => {
 // Creates a product after validating its category and handles duplicate SKUs.
 const createProduct = async (req, res) => {
   if (!(await categoryExists(req.body.category, res))) return;
+  if (!(await supplierExists(req.body.supplier, res))) return;
   try {
     const product = await Product.create({
       ...pickFields(req.body),
@@ -99,7 +111,7 @@ const createProduct = async (req, res) => {
       createdBy: req.user._id,
     });
     await recordInitialStock(product, req.user._id);
-    await product.populate("category", "name");
+    await product.populate(["category", "supplier"]);
     return res.status(201).json({ success: true, message: "Product created", data: product });
   } catch (err) {
     if (err.code === 11000) return sendDuplicate(res);
@@ -111,13 +123,14 @@ const createProduct = async (req, res) => {
 const updateProduct = async (req, res) => {
   if (!checkId(req, res)) return;
   if (!(await categoryExists(req.body.category, res))) return;
+  if (!(await supplierExists(req.body.supplier, res))) return;
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: "Product not found" });
 
     product.set(pickFields(req.body)); // quantity is never touched here
     await product.save();
-    await product.populate("category", "name");
+    await product.populate(["category", "supplier"]);
     return res.status(200).json({ success: true, message: "Product updated", data: product });
   } catch (err) {
     if (err.code === 11000) return sendDuplicate(res);
@@ -134,7 +147,7 @@ const setArchived = (archived) => async (req, res) => {
   product.isArchived = archived;
   product.archivedAt = archived ? new Date() : null;
   await product.save();
-  await product.populate("category", "name");
+  await product.populate(["category", "supplier"]);
   return res.status(200).json({
     success: true,
     message: archived ? "Product archived" : "Product restored",

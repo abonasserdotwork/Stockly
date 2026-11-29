@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Package } from "lucide-react";
 import { useProducts } from "../../hooks/useProducts";
 import { useCategories } from "../../hooks/useCategories";
+import { useSuppliers } from "../../hooks/useSuppliers";
 import { useDebounce } from "../../hooks/useDebounce";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 
@@ -19,6 +20,7 @@ const PAGE_SIZE = 10;
 
 export default function Products() {
   const { categories } = useCategories();
+  const { suppliers } = useSuppliers();
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -180,6 +182,7 @@ export default function Products() {
           <ProductForm
             product={editing}
             categories={categories}
+            suppliers={suppliers}
             onSave={handleSave}
             onClose={() => setEditing(null)}
           />

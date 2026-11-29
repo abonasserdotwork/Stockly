@@ -9,7 +9,7 @@ import Button from "../../ui/Button";
 import { productSchema } from "../../../schemas/productSchemas";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 
-export default function ProductForm({ product, categories, onSave, onClose }) {
+export default function ProductForm({ product, categories, suppliers = [], onSave, onClose }) {
   const isEdit = Boolean(product?.id);
   const [serverError, setServerError] = useState("");
 
@@ -24,6 +24,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
       name: product?.name ?? "",
       sku: product?.sku ?? "",
       category: product?.category?.id ?? "",
+      supplier: product?.supplier?.id ?? "",
       price: product?.price !== undefined ? String(product.price) : "",
       cost: product?.cost !== undefined ? String(product.cost) : "",
       quantity: product?.quantity !== undefined ? String(product.quantity) : "0",
@@ -39,6 +40,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
       name: values.name,
       sku: values.sku,
       category: values.category,
+      supplier: values.supplier || null,
       description: values.description,
       price: Number(values.price),
       cost: values.cost.trim() === "" ? 0 : Number(values.cost),
@@ -88,6 +90,12 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
         <Select label="Category" error={errors.category?.message} {...register("category")}>
           <option value="">Choose a category</option>
           {categories.map((item) => (
+            <option key={item.id} value={item.id}>{item.name}</option>
+          ))}
+        </Select>
+        <Select label="Supplier (optional)" {...register("supplier")}>
+          <option value="">No supplier</option>
+          {suppliers.filter((item) => item.isActive).map((item) => (
             <option key={item.id} value={item.id}>{item.name}</option>
           ))}
         </Select>

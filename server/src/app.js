@@ -6,8 +6,6 @@ const app = express();
 const mongoose = require("mongoose");
 
 
-
-
 //MIDDLEWARES
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 const cookieParser = require("cookie-parser");
@@ -37,6 +35,9 @@ apiRouter.get("/health", (req, res) => {
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/categories", require("./routes/category.routes.js"));
 apiRouter.use("/products", require("./routes/product.routes.js"));
+apiRouter.use("/suppliers", require("./routes/supplier.routes.js"));
+apiRouter.use("/sales", require("./routes/saleOrder.routes.js"));
+apiRouter.use("/dashboard", require("./routes/dashboard.routes.js"));
 apiRouter.use("/stock", require("./routes/stock.routes.js"));
 apiRouter.use("/reports", require("./routes/report.routes.js"));
 

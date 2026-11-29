@@ -152,6 +152,15 @@ The generated accounts share the password `Stocky123!` by default. Set
 `SEED_USER_PASSWORD` in `server/.env` to use a different password. The seeder
 does not delete existing data and refuses to run when `NODE_ENV=production`.
 
+To remove only the non-admin users created by this seeder, run:
+
+```bash
+npm run destroy:seeded-users --prefix server
+```
+
+The cleanup matches the seeder's UUID-based `user-...@example.com` addresses
+and also refuses to run when `NODE_ENV=production`.
+
 ---
 
 ## Environment Variables

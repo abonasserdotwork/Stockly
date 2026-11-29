@@ -24,7 +24,7 @@ const navigation = [
 
 export default function Sidebar() {
   return (
-    <aside className="on-dark row-span-2 flex min-h-screen w-16 flex-col border-r border-page/10 bg-sidebar text-page md:w-60">
+<aside className="on-dark row-span-2 flex min-h-0 w-16 flex-col overflow-y-auto border-r border-page/10 bg-sidebar text-page md:w-60">
       <div className="flex h-16 shrink-0 items-center justify-center gap-3 border-b border-page/10 px-3 md:justify-start md:px-5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-page text-sidebar">
           <img src="/logo-mark.svg" alt="Stockly Logo" />

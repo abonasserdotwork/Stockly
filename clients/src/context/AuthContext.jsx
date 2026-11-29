@@ -65,8 +65,16 @@ export function AuthProvider({ children }) {
     }
   }
 
+  const updateUser = useCallback((updatedUser) => {
+    setUser((currentUser) => ({
+      ...currentUser,
+      ...updatedUser,
+    }));
+  }, []);
+
   const value = {
     user,
+    updateUser,
     isAuthenticated: !!user,
     isAdmin: !!user?.isAdmin,
     role: user ? (user.isAdmin ? "admin" : "user") : null,

@@ -1,4 +1,4 @@
-const Sale = require("../models/sale.model.js");
+const SaleOrder = require("../models/saleOrder.model.js");
 
 const DAY = 86400000;
 const MAX_DAYS = 366;
@@ -28,16 +28,16 @@ const getSalesReport = async (req, res) => {
   const completed = { ...inRange, status: "completed" };
 
   const [byStatus, unitStats, daily, topProducts, rows, total] = await Promise.all([
-    Sale.aggregate([
+    SaleOrder.aggregate([
       { $match: inRange },
       { $group: { _id: "$status", count: { $sum: 1 }, total: { $sum: "$total" } } },
     ]),
-    Sale.aggregate([
+    SaleOrder.aggregate([
       { $match: completed },
       { $unwind: "$items" },
       { $group: { _id: null, units: { $sum: "$items.quantity" } } },
     ]),
-    Sale.aggregate([
+    SaleOrder.aggregate([
       { $match: completed },
       {
         $group: {
@@ -47,7 +47,7 @@ const getSalesReport = async (req, res) => {
         },
       },
     ]),
-    Sale.aggregate([
+    SaleOrder.aggregate([
       { $match: completed },
       { $unwind: "$items" },
       {
@@ -56,19 +56,19 @@ const getSalesReport = async (req, res) => {
           name: { $first: "$items.name" },
           sku: { $first: "$items.sku" },
           units: { $sum: "$items.quantity" },
-          revenue: { $sum: { $multiply: ["$items.quantity", "$items.unitPrice"] } },
+          revenue: { $sum: "$items.lineTotal" },
         },
       },
       { $sort: { revenue: -1 } },
       { $limit: 5 },
     ]),
-    Sale.find(inRange)
+    SaleOrder.find(inRange)
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .populate("createdBy", "name")
       .lean(),
-    Sale.countDocuments(inRange),
+    SaleOrder.countDocuments(inRange),
   ]);
 
   const stat = (status) => byStatus.find((row) => row._id === status) ?? { count: 0, total: 0 };
@@ -105,7 +105,7 @@ const getSalesReport = async (req, res) => {
       })),
       sales: rows.map((sale) => ({
         id: String(sale._id),
-        invoiceNo: sale.invoiceNo,
+        invoiceNo: sale.invoiceNumber,
         total: sale.total,
         status: sale.status,
         itemsCount: sale.items.length,

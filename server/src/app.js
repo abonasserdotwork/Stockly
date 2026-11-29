@@ -6,8 +6,6 @@ const app = express();
 const mongoose = require("mongoose");
 
 
-
-
 //MIDDLEWARES
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 const cookieParser = require("cookie-parser");

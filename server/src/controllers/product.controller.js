@@ -98,7 +98,7 @@ const createProduct = async (req, res) => {
       quantity: Number(req.body.quantity) || 0,
       createdBy: req.user._id,
     });
-    await recordInitialStock(product, product.user._id);
+    await recordInitialStock(product, req.user._id);
     await product.populate("category", "name");
     return res.status(201).json({ success: true, message: "Product created", data: product });
   } catch (err) {

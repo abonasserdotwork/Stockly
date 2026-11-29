@@ -17,6 +17,7 @@ export const productSchema = z.object({
   category: z
     .string()
     .min(1, "Choose a category"),
+  supplier: z.string(),
   price: z
     .string()
     .refine(isNumber, "Enter a price")

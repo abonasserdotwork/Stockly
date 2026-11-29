@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import PublicLayout from "../layouts/PublicLayout";
 import Home from "../pages/home/Home";
 import Login from "../pages/auth/Login";
@@ -10,6 +10,8 @@ import Overview from "../pages/dashboard/Overview";
 import Categories from "../pages/dashboard/Categories";
 import ProtectedRoute from "../routes/ProtectedRoute";
 import Products from "../pages/dashboard/Products";
+import Suppliers from "../pages/dashboard/Suppliers";
+import SalesOrders from "../pages/dashboard/SalesOrders";
 
 export default function AppRoutes() {
   return (
@@ -26,6 +28,8 @@ export default function AppRoutes() {
           <Route path="inventory" element={<Inventory />} />
           <Route path="categories" element={<Categories />} />
           <Route path="products" element={<Products />} />
+          <Route path="suppliers" element={<Suppliers />} />
+          <Route path="sales" element={<SalesOrders />} />
         </Route>
       </Route>
 

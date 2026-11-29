@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Product = require("../models/product.model.js");
 const Category = require("../models/category.model.js");
+const { recordInitialStock } = require("../services/stock.service.js");
 
 const SORTS = {
   name: { name: 1 }, "-name": { name: -1 },
@@ -97,6 +98,7 @@ const createProduct = async (req, res) => {
       quantity: Number(req.body.quantity) || 0,
       createdBy: req.user._id,
     });
+    await recordInitialStock(product, product.user._id);
     await product.populate("category", "name");
     return res.status(201).json({ success: true, message: "Product created", data: product });
   } catch (err) {

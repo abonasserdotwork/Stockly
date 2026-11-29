@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, X } from "lucide-react";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 export default function StockAdjustmentModal({ products, initialProduct, onClose, onSave }) {
   const [productId, setProductId] = useState(initialProduct.id);
@@ -7,10 +8,12 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [formError, setFormError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const selectedProduct = products.find((product) => product.id === productId) ?? initialProduct;
 
-  function submitAdjustment(event) {
+    async function submitAdjustment(event) {
     event.preventDefault();
+    if (isSaving) return;
     const parsedAmount = Number(amount);
 
     if (!Number.isSafeInteger(parsedAmount) || parsedAmount < 1) {
@@ -33,11 +36,14 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
       return;
     }
 
-    onSave({
-      productId: selectedProduct.id,
-      change,
-      reason: reason.trim(),
-    });
+    setIsSaving(true);
+    try {
+      await onSave({ productId: selectedProduct.id, change, reason: reason.trim() });
+      // On success the page closes this modal
+    } catch (error) {
+      setFormError(getErrorMessage(error));
+      setIsSaving(false);
+    }
   }
 
   function clearError() {
@@ -167,9 +173,10 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
             </button>
             <button
               type="submit"
-              className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover"
+              disabled={isSaving}
+              className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Save adjustment
+              {isSaving ? "Saving..." : "Save adjustment"}
             </button>
           </div>
         </form>

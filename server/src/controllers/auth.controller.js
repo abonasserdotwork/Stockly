@@ -26,6 +26,7 @@ const registerUser = async (req, res) => {
             name: user.name,
             email: user.email,
             isAdmin: user.isAdmin,
+            avatarUrl: user.avatarUrl || "",
         }
     });
 }
@@ -63,6 +64,7 @@ const loginUser = async (req, res) => {
             name: user.name,
             email: user.email,
             isAdmin: user.isAdmin,
+            avatarUrl: user.avatarUrl || "",
         }
     });
 }
@@ -207,6 +209,7 @@ const getCurrentUser = async (req, res) => {
             name: req.user.name,
             email: req.user.email,
             isAdmin: req.user.isAdmin,
+            avatarUrl: user.avatarUrl || "",
         }
     })
 }

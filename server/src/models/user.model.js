@@ -26,6 +26,44 @@ const userSchema = mongoose.Schema({
         required: true,
         default: false,
     },
+
+    avatarUrl: {
+        type: String,
+        default: "",
+        trim: true,
+    },
+
+    pendingEmail: {
+        type: String,
+        default: null,
+        lowercase: true,
+        trim: true,
+        select: false,
+    },
+
+    emailVerificationCodeHash: {
+        type: String,
+        default: null,
+        select: false,
+    },
+
+    emailVerificationExpiresAt: {
+        type: Date,
+        default: null,
+        select: false,
+    },
+
+    emailVerificationLastSentAt: {
+        type: Date,
+        default: null,
+        select: false,
+    },
+
+    emailVerificationAttempts: {
+        type: Number,
+        default: 0,
+        select: false,
+    },
     refreshToken: {
         type: String,
         default: null,

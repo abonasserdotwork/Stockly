@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const PORT = process.env.PORT || 5000;
 const app = express();
-const mongoose = require("mongoose");
+const path = require("path");
 
 
 //MIDDLEWARES
@@ -16,6 +16,10 @@ app.use(cors({
     credentials: true,
 }));
 app.use(cookieParser());
+app.use(
+    "/uploads",
+    express.static(path.join(__dirname, "../uploads"))
+);
 
 
 //routes
@@ -40,6 +44,7 @@ apiRouter.use("/sales", require("./routes/saleOrder.routes.js"));
 apiRouter.use("/dashboard", require("./routes/dashboard.routes.js"));
 apiRouter.use("/stock", require("./routes/stock.routes.js"));
 apiRouter.use("/reports", require("./routes/report.routes.js"));
+apiRouter.use("/profile", require("./routes/profile.routes.js"));
 
 
 //ERROR HANDLING MIDDLEWARES

@@ -139,6 +139,19 @@ npm run server
 npm run client
 ```
 
+### Seed development users
+
+From the repository root, create 10 random non-admin users (or pass a different
+positive count):
+
+```bash
+npm run seed:users --prefix server -- 10
+```
+
+The generated accounts share the password `Stocky123!` by default. Set
+`SEED_USER_PASSWORD` in `server/.env` to use a different password. The seeder
+does not delete existing data and refuses to run when `NODE_ENV=production`.
+
 ---
 
 ## Environment Variables

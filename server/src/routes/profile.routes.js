@@ -2,10 +2,10 @@
 const express = require("express");
 const multer = require("multer");
 const fs = require("fs");
-const path = require("path");
 const crypto = require("crypto");
 
 const { protect } = require("../middlewares/auth.middleware");
+const { avatarDirectory } = require("../utils/uploadPaths");
 
 const {
     updateProfile,
@@ -16,11 +16,6 @@ const {
 } = require("../controllers/profile.controller");
 
 const router = express.Router();
-
-const avatarDirectory = path.join(
-    __dirname,
-    "../../uploads/avatars"
-);
 
 fs.mkdirSync(avatarDirectory, { recursive: true });
 

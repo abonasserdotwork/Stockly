@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const fs = require("fs");
 const path = require("path");
+const { avatarDirectory } = require("../utils/uploadPaths");
 
 const publicUser = (user) => ({
     id: user._id,
@@ -298,11 +299,7 @@ const removePreviousAvatar = (avatarUrl) => {
     }
 
     const filename = path.basename(avatarUrl);
-    const filePath = path.join(
-        __dirname,
-        "../../uploads/avatars",
-        filename
-    );
+    const filePath = path.join(avatarDirectory, filename);
 
     fs.unlink(filePath, (error) => {
         if (error && error.code !== "ENOENT") {

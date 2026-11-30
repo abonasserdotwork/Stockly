@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const PORT = process.env.PORT || 5000;
 const app = express();
-const path = require("path");
+const { uploadsDirectory } = require("./utils/uploadPaths");
 
 
 //MIDDLEWARES
@@ -18,7 +18,7 @@ app.use(cors({
 app.use(cookieParser());
 app.use(
     "/uploads",
-    express.static(path.join(__dirname, "../uploads"))
+    express.static(uploadsDirectory)
 );
 
 

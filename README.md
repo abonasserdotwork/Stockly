@@ -178,6 +178,8 @@ NODE_ENV=development
 
 Use `server/.env` as a starting point. If frontend configuration is added later, keep it in `clients/.env` and expose only non-secret values prefixed with `VITE_`; Vite embeds these values in browser assets.
 
+Avatar uploads use `server/uploads` locally. In AWS Lambda, they use `/tmp/stocky-uploads` because the deployed application directory is read-only; Lambda temporary storage is not persistent across cold starts. Set `UPLOADS_DIR` to a writable persistent mount when one is available.
+
 Never commit `.env` files or put database credentials, signing keys, or other secrets in frontend configuration. Share backend secrets through a secure channel.
 
 ---

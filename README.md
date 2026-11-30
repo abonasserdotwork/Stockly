@@ -178,7 +178,7 @@ NODE_ENV=development
 
 Use `server/.env` as a starting point. If frontend configuration is added later, keep it in `clients/.env` and expose only non-secret values prefixed with `VITE_`; Vite embeds these values in browser assets.
 
-Avatar uploads use `server/uploads` locally. In AWS Lambda, they use `/tmp/stocky-uploads` because the deployed application directory is read-only; Lambda temporary storage is not persistent across cold starts. Set `UPLOADS_DIR` to a writable persistent mount when one is available.
+Set `UPLOADS_DIR=./uploads` in `server/.env` for local development. On Vercel, set `UPLOADS_DIR=/tmp/stocky-uploads` in **Project Settings → Environment Variables**; Vercel does not read the repository's `.env` at runtime. The app also falls back to this temporary directory if an upload path points inside its read-only deployment directory. Temporary files can disappear between invocations, so use persistent object storage for avatars that must remain available.
 
 Never commit `.env` files or put database credentials, signing keys, or other secrets in frontend configuration. Share backend secrets through a secure channel.
 

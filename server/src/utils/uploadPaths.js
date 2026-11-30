@@ -1,13 +1,34 @@
 const os = require("os");
 const path = require("path");
 
-const isLambda =
-    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
-    Boolean(process.env.LAMBDA_TASK_ROOT);
+const taskRoot = process.env.LAMBDA_TASK_ROOT || "/var/task";
+const isInsideTaskRoot = (directory) => {
+    const relativePath = path.relative(taskRoot, directory);
+    return (
+        relativePath === "" ||
+        (relativePath !== ".." &&
+            !relativePath.startsWith(`..${path.sep}`) &&
+            !path.isAbsolute(relativePath))
+    );
+};
 
-const uploadsDirectory = process.env.UPLOADS_DIR
+const isServerless =
+    Boolean(process.env.VERCEL) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
+    Boolean(process.env.LAMBDA_TASK_ROOT) ||
+    isInsideTaskRoot(__dirname);
+
+const configuredUploadsDirectory = process.env.UPLOADS_DIR
     ? path.resolve(process.env.UPLOADS_DIR)
-    : isLambda
+    : null;
+const configuredPathIsReadOnly =
+    isServerless &&
+    configuredUploadsDirectory &&
+    isInsideTaskRoot(configuredUploadsDirectory);
+
+const uploadsDirectory = configuredUploadsDirectory && !configuredPathIsReadOnly
+    ? configuredUploadsDirectory
+    : isServerless
         ? path.join(os.tmpdir(), "stocky-uploads")
         : path.join(__dirname, "../../uploads");
 

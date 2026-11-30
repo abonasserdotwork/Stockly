@@ -9,6 +9,7 @@ const { uploadsDirectory } = require("./utils/uploadPaths");
 //MIDDLEWARES
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 const cookieParser = require("cookie-parser");
+const { connectDB } = require("./config/db.config");
 
 app.use(express.json());
 app.use(cors({
@@ -27,6 +28,11 @@ const apiRouter = express.Router();
 const authRoutes = require("./routes/auth.routes.js");
 
 app.use("/api", apiRouter);
+
+apiRouter.use(async (_req, _res, next) => {
+    await connectDB();
+    next();
+});
 
 apiRouter.get("/health", (req, res) => {
     res.status(200).json({ message: "Server is healthy" });
@@ -56,7 +62,6 @@ app.use(errorHandler);
 
 async function startServer() {
     try {
-        const { connectDB } = require("./config/db.config");
         await connectDB();
         app.listen(PORT, () => {
             console.log(`Server is running on http://localhost:${PORT}`);
@@ -67,4 +72,8 @@ async function startServer() {
     }
 }
 
-startServer();
+module.exports = app;
+
+if (require.main === module) {
+    startServer();
+}

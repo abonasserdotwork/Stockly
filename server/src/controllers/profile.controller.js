@@ -376,10 +376,151 @@ const deleteAvatar = async (req, res) => {
     });
 };
 
+const getNotifications = async (req, res) => {
+    const user = await User.findById(req.user._id).select(
+        "notificationPreferences"
+    );
+
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found.",
+        });
+    }
+
+    const defaults = {
+        emailNotifications: true,
+        lowStockAlerts: true,
+        stockActivity: true,
+        salesActivity: true,
+    };
+
+    return res.status(200).json({
+        success: true,
+        preferences: {
+            ...defaults,
+            ...(user.notificationPreferences?.toObject?.() ||
+                user.notificationPreferences ||
+                {}),
+        },
+    });
+};
+
+
+const updateNotifications = async (req, res) => {
+    const allowedKeys = [
+        "emailNotifications",
+        "lowStockAlerts",
+        "stockActivity",
+        "salesActivity",
+    ];
+
+    const updates = {};
+
+    for (const key of allowedKeys) {
+        if (typeof req.body[key] === "boolean") {
+            updates[`notificationPreferences.${key}`] = req.body[key];
+        }
+    }
+
+    if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: "No valid notification preferences were supplied.",
+        });
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: updates },
+        { new: true, runValidators: true }
+    );
+
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found.",
+        });
+    }
+
+    const defaults = {
+        emailNotifications: true,
+        lowStockAlerts: true,
+        stockActivity: true,
+        salesActivity: true,
+    };
+
+    return res.status(200).json({
+        success: true,
+        message: "Notification preferences saved.",
+        preferences: {
+            ...defaults,
+            ...(user.notificationPreferences?.toObject?.() ||
+                user.notificationPreferences ||
+                {}),
+        },
+    });
+};
+
+
+const changePassword = async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+
+    if (
+        typeof currentPassword !== "string" ||
+        typeof newPassword !== "string"
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Both password fields are required.",
+        });
+    }
+
+    if (newPassword.length < 6) {
+        return res.status(400).json({
+            success: false,
+            message: "New password must contain at least 6 characters.",
+        });
+    }
+
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found.",
+        });
+    }
+
+    const matches = await user.matchPassword(currentPassword);
+
+    if (!matches) {
+        return res.status(400).json({
+            success: false,
+            message: "Your current password is incorrect.",
+        });
+    }
+
+    user.password = newPassword;
+
+    // Invalidate the stored refresh token. The user must sign in again.
+    user.refreshToken = null;
+
+    await user.save();
+
+    return res.status(200).json({
+        success: true,
+        message: "Password changed successfully. Please sign in again.",
+    });
+};
+
 module.exports = {
     updateProfile,
     requestEmailChange,
     verifyEmailChange,
     uploadAvatar,
     deleteAvatar,
+    getNotifications,
+    updateNotifications,
+    changePassword
 };

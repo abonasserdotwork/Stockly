@@ -1,0 +1,85 @@
+
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import {
+  UserRound,
+  Bell,
+  ShieldCheck,
+  Settings2,
+} from "lucide-react";
+
+import MyProfile from "../../components/sections/settings/MyProfile";
+import EmailVerification from "../../components/sections/settings/EmailVerification";
+import NotificationsSettings from "../../components/sections/settings/NotificationsSettings";
+import SecuritySettings from "../../components/sections/settings/SecuritySettings";
+
+const tabs = [
+  { id: "profile", label: "My Profile", icon: UserRound },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "security", label: "Security", icon: ShieldCheck },
+];
+
+export default function Settings() {
+  const location = useLocation();
+  const isEmailVerification = location.pathname.endsWith("/profile/email");
+  const [activeTab, setActiveTab] = useState("profile");
+
+  if (isEmailVerification) {
+    return (
+      <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <EmailVerification />
+      </div>
+    );
+  }
+
+  const activeContent = {
+    profile: <MyProfile />,
+    notifications: <NotificationsSettings />,
+    security: <SecuritySettings />,
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-[1400px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <header>
+        <div className="mb-2 flex items-center gap-2 text-primary">
+          <Settings2 size={17} />
+          <span className="text-xs font-bold uppercase tracking-[0.15em]">
+            Account management
+          </span>
+        </div>
+
+        <h1 className="text-2xl font-bold text-ink">Settings</h1>
+        <p className="mt-1 text-sm text-muted">
+          Manage your profile, notifications, and account security.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <aside className="rounded-xl border border-border bg-surface p-2 shadow-card">
+          <nav aria-label="Settings sections" className="space-y-1">
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                aria-current={activeTab === id ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold transition ${
+                  activeTab === id
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted hover:bg-page hover:text-ink"
+                }`}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        <section className="min-w-0" aria-live="polite">
+          {activeContent[activeTab]}
+        </section>
+      </div>
+    </div>
+  );
+}

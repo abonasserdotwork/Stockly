@@ -1,5 +1,5 @@
-import Header from "../components/sections/dashboard/header.jsx"
-import Sidebar from "../components/sections/dashboard/sidebar.jsx"
+import Header from "../components/sections/dashboard/Header.jsx"
+import Sidebar from "../components/sections/dashboard/Sidebar.jsx"
 import { Outlet } from "react-router-dom"
 
 function DashboardLayout() {

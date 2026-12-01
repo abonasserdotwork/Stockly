@@ -1,4 +1,4 @@
-const SaleOrder = require("../models/saleOrder.model.js");
+const SaleOrder = require("../models/saleOrder.model.js"); // M1's model
 
 const DAY = 86400000;
 const MAX_DAYS = 366;
@@ -56,7 +56,7 @@ const getSalesReport = async (req, res) => {
           name: { $first: "$items.name" },
           sku: { $first: "$items.sku" },
           units: { $sum: "$items.quantity" },
-          revenue: { $sum: "$items.lineTotal" },
+          revenue: { $sum: "$items.lineTotal" }, // line total before the order discount
         },
       },
       { $sort: { revenue: -1 } },
@@ -105,7 +105,7 @@ const getSalesReport = async (req, res) => {
       })),
       sales: rows.map((sale) => ({
         id: String(sale._id),
-        invoiceNo: sale.invoiceNumber,
+        invoiceNo: sale.invoiceNumber, // M1 calls it invoiceNumber; the Reports UI keeps invoiceNo
         total: sale.total,
         status: sale.status,
         itemsCount: sale.items.length,

@@ -3,6 +3,27 @@ import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
 
+const API_ORIGIN = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
+).replace(/\/api\/?$/, "");
+
+function getAvatarUrl(url) {
+  if (!url) return "";
+
+  return url.startsWith("http") ? url : `${API_ORIGIN}${url}`;
+}
+
+function getInitials(name = "") {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "U"
+  );
+}
+
 export default function Header() {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
@@ -53,12 +74,16 @@ export default function Header() {
           className="flex items-center gap-2 rounded-lg p-1 text-left transition hover:bg-page"
           aria-label="User profile: Bloom & Timber Craft Co., Inventory Admin"
         >
-          <div className="h-9 w-9 rounded-full overflow-hidden border border-border">
-            <img
-              src=".././././public/assets/images/Spongebob.png"
-              alt="User avatar"
-              className="h-full w-full scale-[0.9] translate-x-[10%] object-contain"
-            />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-page text-sm font-bold text-primary">
+            {user?.avatarUrl ? (
+              <img
+                src={getAvatarUrl(user.avatarUrl)}
+                alt={`${user.name}'s profile`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              getInitials(user?.name)
+            )}
           </div>
 
           <div className="hidden min-w-0 lg:block">

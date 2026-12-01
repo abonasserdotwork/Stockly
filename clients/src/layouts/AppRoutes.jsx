@@ -13,9 +13,7 @@ import Products from "../pages/dashboard/Products";
 import Reports from "../pages/dashboard/Reports";
 import Suppliers from "../pages/dashboard/Suppliers";
 import SalesOrders from "../pages/dashboard/SalesOrders";
-import SettingsLayout from "../components/sections/settings/SettingsLayout";
-import MyProfile from "../components/sections/settings/MyProfile";
-import EmailVerification from "../components/sections/settings/EmailVerification";
+import Settings from "../pages/dashboard/Settings";
 
 export default function AppRoutes() {
   return (
@@ -35,11 +33,8 @@ export default function AppRoutes() {
           <Route path="reports" element={<Reports />} />
           <Route path="suppliers" element={<Suppliers />} />
           <Route path="sales" element={<SalesOrders />} />
-          <Route path="settings" element={<SettingsLayout />}>
-            <Route index element={<Navigate to="profile" replace />} />
-            <Route path="profile" element={<MyProfile />} />
-            <Route path="profile/email" element={<EmailVerification />} />
-          </Route>
+          <Route path="settings" element={<Settings />} />
+          <Route path="settings/profile/email" element={<Settings />} />
         </Route>
       </Route>
 

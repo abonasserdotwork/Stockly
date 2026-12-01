@@ -13,6 +13,9 @@ const {
     verifyEmailChange,
     uploadAvatar,
     deleteAvatar,
+    getNotifications,
+    updateNotifications,
+    changePassword,
 } = require("../controllers/profile.controller");
 
 const router = express.Router();
@@ -75,5 +78,11 @@ router.post("/email/verify", verifyEmailChange);
 router.post("/avatar", upload.single("avatar"), uploadAvatar);
 
 router.delete("/avatar", deleteAvatar);
+
+router.get("/notifications", getNotifications);
+
+router.patch("/notifications", updateNotifications);
+
+router.patch("/password", changePassword);
 
 module.exports = router;

@@ -26,13 +26,29 @@ const userSchema = mongoose.Schema({
         required: true,
         default: false,
     },
-
     avatarUrl: {
         type: String,
         default: "",
         trim: true,
     },
-
+    notificationPreferences: {
+        emailNotifications: {
+            type: Boolean,
+            default: true,
+        },
+        lowStockAlerts: {
+            type: Boolean,
+            default: true,
+        },
+        stockActivity: {
+            type: Boolean,
+            default: true,
+        },
+        salesActivity: {
+            type: Boolean,
+            default: true,
+        },
+    },
     pendingEmail: {
         type: String,
         default: null,

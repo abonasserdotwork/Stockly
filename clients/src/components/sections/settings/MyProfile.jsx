@@ -56,6 +56,7 @@ export default function MyProfile() {
   const [removing, setRemoving] = useState(false);
 
   const [preview, setPreview] = useState("");
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -236,11 +237,12 @@ export default function MyProfile() {
 
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-page text-2xl font-bold text-primary">
-            {avatarUrl ? (
+            {avatarUrl && failedAvatarUrl !== avatarUrl ? (
               <img
                 src={avatarUrl}
                 alt="Profile"
                 className="h-full w-full object-cover"
+                onError={() => setFailedAvatarUrl(avatarUrl)}
               />
             ) : (
               getInitials(user.name)

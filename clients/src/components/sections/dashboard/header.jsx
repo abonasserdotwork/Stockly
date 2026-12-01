@@ -1,6 +1,7 @@
 import { Search, Bell, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 
 const API_ORIGIN = (
@@ -27,6 +28,8 @@ function getInitials(name = "") {
 export default function Header() {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
+  const avatarUrl = getAvatarUrl(user?.avatarUrl);
 
   async function handleLogout() {
     await logout();
@@ -75,11 +78,12 @@ export default function Header() {
           aria-label="User profile: Bloom & Timber Craft Co., Inventory Admin"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-page text-sm font-bold text-primary">
-            {user?.avatarUrl ? (
+            {avatarUrl && failedAvatarUrl !== avatarUrl ? (
               <img
-                src={getAvatarUrl(user.avatarUrl)}
+                src={avatarUrl}
                 alt={`${user.name}'s profile`}
                 className="h-full w-full object-cover"
+                onError={() => setFailedAvatarUrl(avatarUrl)}
               />
             ) : (
               getInitials(user?.name)

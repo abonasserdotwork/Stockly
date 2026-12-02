@@ -1,6 +1,5 @@
 
-import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import {
   UserRound,
   Bell,
@@ -21,8 +20,12 @@ const tabs = [
 
 export default function Settings() {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isEmailVerification = location.pathname.endsWith("/profile/email");
-  const [activeTab, setActiveTab] = useState("profile");
+  const requestedTab = searchParams.get("tab");
+  const activeTab = tabs.some(({ id }) => id === requestedTab)
+    ? requestedTab
+    : "profile";
 
   if (isEmailVerification) {
     return (
@@ -61,7 +64,7 @@ export default function Settings() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
+                onClick={() => setSearchParams({ tab: id })}
                 aria-current={activeTab === id ? "page" : undefined}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold transition ${
                   activeTab === id

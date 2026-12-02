@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ShieldCheck,
   KeyRound,
@@ -18,9 +18,7 @@ function PasswordField({ label, value, onChange, autoComplete }) {
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-semibold text-ink">
-        {label}
-      </label>
+      <label className="block text-sm font-semibold text-ink">{label}</label>
 
       <div className="relative">
         <input
@@ -47,6 +45,7 @@ function PasswordField({ label, value, onChange, autoComplete }) {
 
 export default function SecuritySettings() {
   const { logout } = useAuth();
+  const navigate = useNavigate();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -54,6 +53,14 @@ export default function SecuritySettings() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  async function handleSignOut() {
+    try {
+      await logout();
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -92,8 +99,7 @@ export default function SecuritySettings() {
       window.location.assign("/login");
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Unable to change your password."
+        err.response?.data?.message || "Unable to change your password.",
       );
     } finally {
       setLoading(false);
@@ -110,14 +116,20 @@ export default function SecuritySettings() {
       </div>
 
       {error && (
-        <div role="alert" className="flex gap-2 rounded-lg bg-danger-soft p-3 text-sm text-ink">
+        <div
+          role="alert"
+          className="flex gap-2 rounded-lg bg-danger-soft p-3 text-sm text-ink"
+        >
           <AlertCircle size={18} className="shrink-0 text-danger" />
           {error}
         </div>
       )}
 
       {success && (
-        <div role="status" className="flex gap-2 rounded-lg bg-success-soft p-3 text-sm text-ink">
+        <div
+          role="status"
+          className="flex gap-2 rounded-lg bg-success-soft p-3 text-sm text-ink"
+        >
           <CheckCircle2 size={18} className="shrink-0 text-success" />
           {success}
         </div>
@@ -162,18 +174,15 @@ export default function SecuritySettings() {
 
           <div className="flex items-start gap-2 rounded-lg bg-page p-3 text-xs leading-5 text-muted">
             <ShieldCheck size={17} className="mt-0.5 shrink-0 text-primary" />
-            Changing your password signs you out so you can sign in again
-            with your new credentials.
+            Changing your password signs you out so you can sign in again with
+            your new credentials.
           </div>
 
           <div className="flex justify-end border-t border-border pt-4">
             <button
               type="submit"
               disabled={
-                loading ||
-                !currentPassword ||
-                !newPassword ||
-                !confirmPassword
+                loading || !currentPassword || !newPassword || !confirmPassword
               }
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -190,14 +199,19 @@ export default function SecuritySettings() {
 
       <section className="rounded-xl border border-border bg-surface p-5 shadow-card">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-page p-2 text-primary">
-            <LogOut size={19} />
-          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold text-danger transition hover:bg-danger-soft"
+          >
+            <LogOut size={17} />
+            Sign out
+          </button>
           <div>
             <h3 className="font-bold text-ink">Session security</h3>
             <p className="mt-1 text-sm leading-5 text-muted">
-              Stockly uses short-lived access tokens and a refresh-token
-              cookie to maintain your session.
+              Stockly uses short-lived access tokens and a refresh-token cookie
+              to maintain your session.
             </p>
           </div>
         </div>

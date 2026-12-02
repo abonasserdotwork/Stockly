@@ -1,5 +1,4 @@
-
-import { NavLink } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
@@ -24,23 +23,33 @@ const navigation = [
 
 export default function Sidebar() {
   return (
-<aside className="on-dark row-span-2 flex min-h-0 w-16 flex-col overflow-y-auto border-r border-page/10 bg-sidebar text-page md:w-60">
+    <aside className="on-dark row-span-2 flex min-h-0 w-16 flex-col overflow-y-auto border-r border-page/10 bg-sidebar text-page md:w-60">
       <div className="flex h-16 shrink-0 items-center justify-center gap-3 border-b border-page/10 px-3 md:justify-start md:px-5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-page text-sidebar">
-          <img src="/logo-mark.svg" alt="Stockly Logo" />
-        </div>
+        <Link
+          to="/dashboard"
+          aria-label="Stockly Overview"
+          title="Go to Overview"
+          className="flex min-w-0 flex-1 items-center justify-center gap-3 transition hover:opacity-90 md:justify-start"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-page text-sidebar">
+            <img src="/logo-mark.svg" alt="" />
+          </span>
 
-        <div className="hidden min-w-0 leading-tight md:block">
-          <h1 className="text-base font-bold tracking-tight text-white">
-            Stockly
-          </h1>
-          <p className="mt-0.5 text-[9px] font-semibold tracking-[0.14em] text-accent">
-            INVENTORY MANAGER
-          </p>
-        </div>
+          <div className="hidden min-w-0 leading-tight md:block">
+            <h1 className="text-base font-bold tracking-tight text-white">
+              Stockly
+            </h1>
+            <p className="mt-0.5 text-[9px] font-semibold tracking-[0.14em] text-accent">
+              INVENTORY MANAGER
+            </p>
+          </div>
+        </Link>
       </div>
 
-      <nav aria-label="Dashboard navigation" className="flex-1 space-y-1.5 px-2 py-5 md:px-3">
+      <nav
+        aria-label="Dashboard navigation"
+        className="flex-1 space-y-1.5 px-2 py-5 md:px-3"
+      >
         {navigation.map(({ name, path, icon: Icon }) => (
           <NavLink
             key={path}
@@ -49,9 +58,10 @@ export default function Sidebar() {
             title={name}
             aria-label={name}
             className={({ isActive }) =>
-              `flex h-11 items-center justify-center gap-3 rounded-xl px-2 text-page/85 transition-colors md:justify-start md:px-3 ${isActive
-                ? "bg-primary text-surface shadow-sm"
-                : "hover:bg-surface/10 hover:text-surface"
+              `flex h-11 items-center justify-center gap-3 rounded-xl px-2 text-page/85 transition-colors md:justify-start md:px-3 ${
+                isActive
+                  ? "bg-primary text-surface shadow-sm"
+                  : "hover:bg-surface/10 hover:text-surface"
               }`
             }
           >

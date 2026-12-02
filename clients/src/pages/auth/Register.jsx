@@ -26,12 +26,17 @@ const onSubmit = async ({ firstName, lastName, email, password }) => {
   setServerError("");
   try {
     // The backend has one "name" field, so we join the two form fields
-    await authService.register({
+    const result = await authService.register({
       name: `${firstName} ${lastName}`.trim(),
       email,
       password,
     });
-    navigate("/login");
+    navigate("/verify-email", {
+      state: {
+        email: result.email || email,
+        notice: result.message,
+      },
+    });
   } catch (error) {
     setServerError(getErrorMessage(error));
   }

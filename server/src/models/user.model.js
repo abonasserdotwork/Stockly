@@ -26,6 +26,10 @@ const userSchema = mongoose.Schema({
         required: true,
         default: false,
     },
+    isEmailVerified: {
+        type: Boolean,
+        default: false,
+    },
     avatarUrl: {
         type: String,
         default: "",
@@ -76,6 +80,26 @@ const userSchema = mongoose.Schema({
     },
 
     emailVerificationAttempts: {
+        type: Number,
+        default: 0,
+        select: false,
+    },
+    passwordResetCodeHash: {
+        type: String,
+        default: null,
+        select: false,
+    },
+    passwordResetExpiresAt: {
+        type: Date,
+        default: null,
+        select: false,
+    },
+    passwordResetLastSentAt: {
+        type: Date,
+        default: null,
+        select: false,
+    },
+    passwordResetAttempts: {
         type: Number,
         default: 0,
         select: false,

@@ -43,6 +43,7 @@ async function seedUsers() {
                 email: `user-${randomUUID()}@example.com`,
                 password,
                 isAdmin: false,
+                isEmailVerified: true,
             };
         });
 

@@ -1,10 +1,10 @@
 
 const User = require("../models/user.model");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
 const fs = require("fs");
 const path = require("path");
 const { avatarDirectory } = require("../utils/uploadPaths");
+const { getMailer } = require("../utils/emailOtp");
 
 const publicUser = (user) => ({
     id: user._id,
@@ -21,32 +21,6 @@ const hashCode = (code) => {
             `${code}:${process.env.EMAIL_VERIFICATION_SECRET || process.env.ACCESS_TOKEN_SECRET}`
         )
         .digest("hex");
-};
-
-const getMailer = () => {
-    const {
-        SMTP_HOST,
-        SMTP_PORT,
-        SMTP_USER,
-        SMTP_PASS,
-        SMTP_FROM,
-    } = process.env;
-
-    if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS || !SMTP_FROM) {
-        return null;
-    }
-
-    const transporter = nodemailer.createTransport({
-        host: SMTP_HOST,
-        port: Number(SMTP_PORT),
-        secure: String(process.env.SMTP_SECURE).toLowerCase() === "true",
-        auth: {
-            user: SMTP_USER,
-            pass: SMTP_PASS,
-        },
-    });
-
-    return { transporter, from: SMTP_FROM };
 };
 
 // ==========================================

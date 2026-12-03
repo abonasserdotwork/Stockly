@@ -19,7 +19,7 @@ const {
     requestPasswordResetValidator,
     resetPasswordValidator,
 } = require("../validators/auth.validator.js");
-const { protect, adminOnly } = require("../middlewares/auth.middleware.js");
+const { protect, adminOnly  } = require("../middlewares/auth.middleware.js");
 const { validate } = require("../middlewares/validate.middleware.js");
 
 

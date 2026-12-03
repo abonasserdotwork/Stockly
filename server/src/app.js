@@ -26,9 +26,12 @@ app.use(
 //routes
 const apiRouter = express.Router();
 const authRoutes = require("./routes/auth.routes.js");
+const { authenticateAPI } = require("./middlewares/auth.middleware.js");
+
 
 app.use("/api", apiRouter);
 
+apiRouter.use(authenticateAPI);
 apiRouter.use(async (_req, _res, next) => {
     await connectDB();
     next();

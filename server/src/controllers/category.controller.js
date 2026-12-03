@@ -5,7 +5,7 @@ const Category = require("../models/category.model.js");
 const getProductCounts = async (ids) => {
   const Product = mongoose.models.Product;
   if (!Product) return new Map();
-  
+
   const rows = await Product.aggregate([
     { $match: { category: { $in: ids } } },
     { $group: { _id: "$category", count: { $sum: 1 } } },

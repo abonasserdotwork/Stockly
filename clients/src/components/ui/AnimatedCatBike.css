@@ -1,0 +1,72 @@
+
+.cat-bike-track {
+  position: relative;
+  width: 100%;
+  height: clamp(240px, 30vw, 310px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cat-bike-rider {
+  position: absolute;
+  width: clamp(300px, 48vw, 620px);
+  aspect-ratio: 3 / 2;
+  left: 0;
+  bottom: 0;
+  will-change: transform;
+}
+
+/* All layers share exactly the same dimensions and coordinates. */
+.cat-bike-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+  Original image: 1536 x 1024.
+
+  Approximate wheel centers:
+  Rear: 490, 790
+  Front: 1159, 790
+*/
+
+.cat-bike-rear-wheel {
+  transform-origin: 31.9% 77.15%;
+  z-index: 1;
+}
+
+.cat-bike-front-wheel {
+  transform-origin: 75.45% 77.15%;
+  z-index: 2;
+}
+
+.cat-bike-tail {
+  /*
+    Adjust this pivot to the exact tail root
+    after preparing the transparent layer.
+  */
+  transform-origin: 47% 40%;
+  z-index: 3;
+}
+
+.cat-bike-body {
+  z-index: 4;
+}
+
+@media (max-width: 640px) {
+  .cat-bike-rider {
+    width: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-bike-rider {
+    left: 50%;
+  }
+}

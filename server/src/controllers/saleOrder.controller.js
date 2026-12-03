@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const SaleOrder = require("../models/saleOrder.model.js");
 const Product = require("../models/product.model.js");
 const { changeStock } = require("../services/stock.service.js");
+const { notifyTeam } = require("../services/notification.service");
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
@@ -109,6 +110,14 @@ const createSaleOrder = async (req, res) => {
     throw err;
   }
 
+  await notifyTeam({
+    type: "salesActivity",
+    title: "Sale completed",
+    message: `Sale ${invoiceNumber} was completed. Total: ${total.toFixed(2)}.`,
+  }).catch((error) => {
+    console.error("Sales notification error:", error.message);
+  });
+
   res.status(201).json({ success: true, message: "Sale completed", data: order });
 };
 
@@ -165,6 +174,15 @@ const cancelSaleOrder = async (req, res) => {
   order.status = "cancelled";
   order.cancelledAt = new Date();
   await order.save();
+
+  await notifyTeam({
+    type: "salesActivity",
+    title: "Sale cancelled",
+    message: `Sale ${order.invoiceNumber} was cancelled.`,
+  }).catch((error) => {
+    console.error("Sales notification error:", error.message);
+  });
+
   res.status(200).json({ success: true, message: "Sale order cancelled", data: order });
 };
 

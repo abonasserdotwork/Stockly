@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import {
   Bell,
-  Mail,
   Package,
   ShoppingCart,
   AlertTriangle,
@@ -13,12 +12,6 @@ import settingsService from "../../../services/settingsService";
 
 const options = [
   {
-    key: "emailNotifications",
-    title: "Email notifications",
-    description: "Receive Stockly updates in your inbox.",
-    icon: Mail,
-  },
-  {
     key: "lowStockAlerts",
     title: "Low-stock alerts",
     description: "Get notified when products reach their reorder level.",
@@ -27,14 +20,20 @@ const options = [
   {
     key: "stockActivity",
     title: "Stock activity",
-    description: "Notifications about stock adjustments and movements.",
+    description: "Get notified when stock is added, removed, or adjusted.",
     icon: Package,
   },
   {
     key: "salesActivity",
     title: "Sales activity",
-    description: "Notifications about new sales and order activity.",
+    description: "Get notified when a sale is completed or cancelled.",
     icon: ShoppingCart,
+  },
+  {
+    key: "productActivity",
+    title: "Product activity",
+    description: "Get notified when products are created, updated, archived, or restored.",
+    icon: Bell,
   },
 ];
 

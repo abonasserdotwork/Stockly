@@ -5,7 +5,6 @@ const PORT = process.env.PORT || 5000;
 const app = express();
 const { uploadsDirectory } = require("./utils/uploadPaths");
 
-
 //MIDDLEWARES
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 const cookieParser = require("cookie-parser");
@@ -22,7 +21,6 @@ app.use(
     express.static(uploadsDirectory)
 );
 
-
 //routes
 const apiRouter = express.Router();
 const authRoutes = require("./routes/auth.routes.js");
@@ -38,10 +36,6 @@ apiRouter.get("/health", (req, res) => {
     res.status(200).json({ message: "Server is healthy" });
 });
 
-
-
-
-
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/categories", require("./routes/category.routes.js"));
 apiRouter.use("/products", require("./routes/product.routes.js"));
@@ -51,12 +45,11 @@ apiRouter.use("/dashboard", require("./routes/dashboard.routes.js"));
 apiRouter.use("/stock", require("./routes/stock.routes.js"));
 apiRouter.use("/reports", require("./routes/report.routes.js"));
 apiRouter.use("/profile", require("./routes/profile.routes.js"));
-
+apiRouter.use("/notifications", require("./routes/notification.routes.js"));
 
 //ERROR HANDLING MIDDLEWARES
 app.use(notFound);
 app.use(errorHandler);
- 
  
 //STARTING SERVER
 

@@ -36,10 +36,6 @@ const userSchema = mongoose.Schema({
         trim: true,
     },
     notificationPreferences: {
-        emailNotifications: {
-            type: Boolean,
-            default: true,
-        },
         lowStockAlerts: {
             type: Boolean,
             default: true,
@@ -49,6 +45,10 @@ const userSchema = mongoose.Schema({
             default: true,
         },
         salesActivity: {
+            type: Boolean,
+            default: true,
+        },
+        productActivity: {
             type: Boolean,
             default: true,
         },

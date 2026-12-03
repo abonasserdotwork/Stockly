@@ -298,7 +298,7 @@ const uploadAvatar = async (req, res) => {
     const user = await User.findById(req.user._id);
 
     if (!user) {
-        fs.unlink(req.file.path, () => {});
+        fs.unlink(req.file.path, () => { });
         return res.status(404).json({
             success: false,
             message: "User not found.",
@@ -363,10 +363,10 @@ const getNotifications = async (req, res) => {
     }
 
     const defaults = {
-        emailNotifications: true,
         lowStockAlerts: true,
         stockActivity: true,
         salesActivity: true,
+        productActivity: true,
     };
 
     return res.status(200).json({
@@ -383,10 +383,10 @@ const getNotifications = async (req, res) => {
 
 const updateNotifications = async (req, res) => {
     const allowedKeys = [
-        "emailNotifications",
         "lowStockAlerts",
         "stockActivity",
         "salesActivity",
+        "productActivity",
     ];
 
     const updates = {};
@@ -418,10 +418,10 @@ const updateNotifications = async (req, res) => {
     }
 
     const defaults = {
-        emailNotifications: true,
         lowStockAlerts: true,
         stockActivity: true,
         salesActivity: true,
+        productActivity: true,
     };
 
     return res.status(200).json({

@@ -2,6 +2,7 @@ import { Bell, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
+import NotificationCenter from "./NotificationCenter";
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
@@ -33,15 +34,7 @@ export default function Header() {
   return (
     <header className="flex h-16 min-w-0 items-center justify-end gap-3 border-b border-border bg-surface px-3 sm:px-5">
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-        <button
-          type="button"
-          onClick={() => navigate("/dashboard/settings?tab=notifications")}
-          aria-label="Notification settings"
-          title="Notifications"
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted transition hover:bg-page hover:text-ink"
-        >
-          <Bell size={19} strokeWidth={1.8} />
-        </button>
+        <NotificationCenter />
 
         <button
           type="button"

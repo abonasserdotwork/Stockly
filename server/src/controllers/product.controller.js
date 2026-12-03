@@ -3,6 +3,7 @@ const Product = require("../models/product.model.js");
 const Category = require("../models/category.model.js");
 const Supplier = require("../models/supplier.model.js");
 const { recordInitialStock } = require("../services/stock.service.js");
+const { notifyTeam } = require("../services/notification.service");
 
 const SORTS = {
   name: { name: 1 }, "-name": { name: -1 },
@@ -112,6 +113,25 @@ const createProduct = async (req, res) => {
     });
     await recordInitialStock(product, req.user._id);
     await product.populate(["category", "supplier"]);
+
+    await notifyTeam({
+      type: "productActivity",
+      title: "Product created",
+      message: `${product.name} was added to your products.`,
+    }).catch((error) => {
+      console.error("Product notification error:", error.message);
+    });
+
+    if (product.quantity <= product.reorderLevel) {
+      await notifyTeam({
+        type: "lowStockAlerts",
+        title: "Low stock alert",
+        message: `${product.name} was created at or below its reorder level. Current quantity: ${product.quantity}.`,
+      }).catch((error) => {
+        console.error("Low-stock notification error:", error.message);
+      });
+    }
+
     return res.status(201).json({ success: true, message: "Product created", data: product });
   } catch (err) {
     if (err.code === 11000) return sendDuplicate(res);
@@ -130,6 +150,15 @@ const updateProduct = async (req, res) => {
 
     product.set(pickFields(req.body)); // quantity is never touched here
     await product.save();
+
+    await notifyTeam({
+      type: "productActivity",
+      title: "Product updated",
+      message: `${product.name} was updated.`,
+    }).catch((error) => {
+      console.error("Product notification error:", error.message);
+    });
+
     await product.populate(["category", "supplier"]);
     return res.status(200).json({ success: true, message: "Product updated", data: product });
   } catch (err) {
@@ -148,6 +177,15 @@ const setArchived = (archived) => async (req, res) => {
   product.archivedAt = archived ? new Date() : null;
   await product.save();
   await product.populate(["category", "supplier"]);
+
+  await notifyTeam({
+    type: "productActivity",
+    title: archived ? "Product archived" : "Product restored",
+    message: `${product.name} was ${archived ? "archived" : "restored"}.`,
+  }).catch((error) => {
+    console.error("Product notification error:", error.message);
+  });
+
   return res.status(200).json({
     success: true,
     message: archived ? "Product archived" : "Product restored",

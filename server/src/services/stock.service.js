@@ -1,5 +1,6 @@
 const Product = require("../models/product.model.js");
 const StockMovement = require("../models/stockMovement.model.js");
+const { notifyTeam } = require("./notification.service");
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
@@ -37,6 +38,30 @@ async function changeStock({ productId, change, type, reason = "", userId, allow
       reason,
       createdBy: userId,
     });
+
+    const previousQuantity = product.quantity - change;
+
+    await notifyTeam({
+      type: "stockActivity",
+      title: "Stock updated",
+      message: `${product.name}: ${change > 0 ? "+" : ""}${change} units. Current stock: ${product.quantity}.`,
+    }).catch((error) => {
+      console.error("Stock notification error:", error.message);
+    });
+
+    if (
+      previousQuantity > product.reorderLevel &&
+      product.quantity <= product.reorderLevel
+    ) {
+      await notifyTeam({
+        type: "lowStockAlerts",
+        title: "Low stock alert",
+        message: `${product.name} has reached its reorder level. Current quantity: ${product.quantity}.`,
+      }).catch((error) => {
+        console.error("Low-stock notification error:", error.message);
+      });
+    }
+
     return { product, movement };
   } catch (err) {
     // Undo, so stock never changes without a history record

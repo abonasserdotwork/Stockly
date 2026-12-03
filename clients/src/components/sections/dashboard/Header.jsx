@@ -1,8 +1,10 @@
-import { Bell, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import NotificationCenter from "./NotificationCenter";
+import LanguageToggle from "../../ui/LanguageToggle";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
@@ -27,6 +29,7 @@ function getInitials(name = "") {
 
 export default function Header() {
   const { user, role } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const avatarUrl = getAvatarUrl(user?.avatarUrl);
@@ -42,14 +45,14 @@ export default function Header() {
           className="hidden h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover sm:inline-flex"
         >
           <Plus size={16} strokeWidth={2.5} />
-          New Order
+          {t("New Order")}
         </button>
 
         <button
           type="button"
           onClick={() => navigate("/dashboard/settings")}
           className="flex items-center gap-2 rounded-lg p-1 text-left transition hover:bg-page"
-          aria-label="Open account settings"
+          aria-label={t("Open account settings")}
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-page text-sm font-bold text-primary">
             {avatarUrl && failedAvatarUrl !== avatarUrl ? (
@@ -66,13 +69,14 @@ export default function Header() {
 
           <div className="hidden min-w-0 lg:block">
             <p className="whitespace-nowrap text-xs font-semibold leading-4 text-ink">
-              {user?.name || "Account"}
+              {user?.name || t("Account")}
             </p>
             <p className="mt-0.5 whitespace-nowrap text-xs leading-4 text-muted capitalize">
-              {role || "User"}
+              {role || t("User")}
             </p>
           </div>
         </button>
+        <LanguageToggle />
       </div>
     </header>
   );

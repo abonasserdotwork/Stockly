@@ -9,6 +9,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import settingsService from "../../../services/settingsService";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const options = [
   {
@@ -38,6 +39,7 @@ const options = [
 ];
 
 export default function NotificationsSettings() {
+  const { t } = useLanguage();
   const [preferences, setPreferences] = useState(null);
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState("");
@@ -95,36 +97,36 @@ export default function NotificationsSettings() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-ink">Notifications</h2>
+        <h2 className="text-lg font-bold text-ink">{t("Notifications")}</h2>
         <p className="mt-1 text-sm text-muted">
-          Choose which updates you want to receive.
+          {t("Choose which updates you want to receive.")}
         </p>
       </div>
 
       {error && (
         <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-ink">
-          {error}
+          {t(error)}
         </p>
       )}
 
       {success && (
         <p role="status" className="flex items-center gap-2 rounded-lg bg-success-soft p-3 text-sm text-ink">
           <CheckCircle2 size={17} className="text-success" />
-          {success}
+          {t(success)}
         </p>
       )}
 
       {loading ? (
         <div className="flex items-center gap-2 rounded-xl border border-border bg-surface p-8 text-sm text-muted">
           <LoaderCircle size={18} className="animate-spin" />
-          Loading preferences...
+          {t("Loading preferences...")}
         </div>
       ) : (
         <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-card">
           <div className="border-b border-border px-5 py-4">
             <div className="flex items-center gap-2">
               <Bell size={18} className="text-primary" />
-              <h3 className="font-bold text-ink">Notification preferences</h3>
+              <h3 className="font-bold text-ink">{t("Notification preferences")}</h3>
             </div>
           </div>
 
@@ -141,10 +143,10 @@ export default function NotificationsSettings() {
 
                   <div>
                     <h4 className="text-sm font-semibold text-ink">
-                      {title}
+                      {t(title)}
                     </h4>
                     <p className="mt-1 text-xs leading-5 text-muted">
-                      {description}
+                      {t(description)}
                     </p>
                   </div>
                 </div>
@@ -153,7 +155,7 @@ export default function NotificationsSettings() {
                   type="button"
                   role="switch"
                   aria-checked={!!preferences?.[key]}
-                  aria-label={title}
+                  aria-label={t(title)}
                   disabled={!!savingKey}
                   onClick={() => handleToggle(key)}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition ${

@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useState } from "react";
+import { LanguageContext } from "./localeContext";
+const STORAGE_KEY = "stockly-language";
+
+const arabicTranslations = {
+  "Switch language to Arabic": "التبديل إلى العربية",
+  "Switch language to English": "التبديل إلى الإنجليزية",
+  "Dashboard navigation": "التنقل في لوحة التحكم",
+  "Welcome back to Stockly": "مرحبًا بعودتك إلى Stockly",
+  "Email": "البريد الإلكتروني",
+  "Enter your email": "أدخل بريدك الإلكتروني",
+  "Password": "كلمة المرور",
+  "Enter your password": "أدخل كلمة المرور",
+  "Forgot password?": "هل نسيت كلمة المرور؟",
+  "New to Stockly?": "هل أنت جديد في Stockly؟",
+  "Create an account": "إنشاء حساب",
+  "Total products": "إجمالي المنتجات",
+  "Inventory value": "قيمة المخزون",
+  "Low-stock items": "منتجات منخفضة المخزون",
+  "Sales, last 30 days": "المبيعات خلال آخر 30 يومًا",
+  "At cost, all active products": "بالتكلفة، لجميع المنتجات النشطة",
+  "At or below reorder level": "عند حد إعادة الطلب أو أقل",
+  "Stock health and sales at a glance.": "ملخص حالة المخزون والمبيعات.",
+  "Live stock health and sales at a glance.": "حالة المخزون والمبيعات مباشرةً.",
+  "Inventory and sales summary": "ملخص المخزون والمبيعات",
+  "Sales and stock charts": "مخططات المبيعات والمخزون",
+  "Sales over time": "المبيعات بمرور الوقت",
+  "Completed sales will appear here as orders are recorded.": "ستظهر المبيعات المكتملة هنا عند تسجيل الطلبات.",
+  "Stock by category": "المخزون حسب الفئة",
+  "Stock levels will appear here when products are added.": "ستظهر مستويات المخزون هنا عند إضافة المنتجات.",
+  "There are no low-stock products to show.": "لا توجد منتجات منخفضة المخزون لعرضها.",
+  "View inventory": "عرض المخزون",
+  "Recent sales": "المبيعات الأخيرة",
+  "Completed and cancelled sales will appear here.": "ستظهر هنا المبيعات المكتملة والملغاة.",
+  "View all sales": "عرض جميع المبيعات",
+  "Invoice": "الفاتورة",
+  "Total": "الإجمالي",
+  "Status": "الحالة",
+  "Date": "التاريخ",
+  "Cancelled": "ملغاة",
+  "Completed": "مكتملة",
+  "Search products": "البحث عن المنتجات",
+  "Search name or SKU": "البحث بالاسم أو رمز المنتج",
+  "Filter by category": "التصفية حسب الفئة",
+  "All categories": "جميع الفئات",
+  "Filter by status": "التصفية حسب الحالة",
+  "Active": "نشط",
+  "Archived": "مؤرشف",
+  "Active and archived": "النشطة والمؤرشفة",
+  "Filter by stock": "التصفية حسب المخزون",
+  "All stock": "كل المخزون",
+  "In stock": "متوفر",
+  "Low stock": "مخزون منخفض",
+  "Out of stock": "نفد المخزون",
+  "Sort products": "ترتيب المنتجات",
+  "Newest first": "الأحدث أولًا",
+  "Oldest first": "الأقدم أولًا",
+  "Name A to Z": "الاسم من أ إلى ي",
+  "Name Z to A": "الاسم من ي إلى أ",
+  "Price, low to high": "السعر من الأقل إلى الأعلى",
+  "Price, high to low": "السعر من الأعلى إلى الأقل",
+  "Stock, low to high": "المخزون من الأقل إلى الأعلى",
+  "Stock, high to low": "المخزون من الأعلى إلى الأقل",
+  "Product": "المنتج",
+  "Category": "الفئة",
+  "Price": "السعر",
+  "On hand": "الكمية المتاحة",
+  "Actions": "الإجراءات",
+  "Edit": "تعديل",
+  "Restore": "استعادة",
+  "Archive": "أرشفة",
+  "Everything you sell, with price and stock at a glance.": "كل ما تبيعه مع عرض سريع للأسعار والمخزون.",
+  "Add product": "إضافة منتج",
+  "No products match these filters": "لا توجد منتجات تطابق عوامل التصفية",
+  "Try a different search or clear the filters.": "جرّب بحثًا مختلفًا أو امسح عوامل التصفية.",
+  "Clear filters": "مسح عوامل التصفية",
+  "No products yet": "لا توجد منتجات بعد",
+  "Add your first product to start tracking stock.": "أضف منتجك الأول لبدء تتبع المخزون.",
+  "Edit product": "تعديل المنتج",
+  "Archive product": "أرشفة المنتج",
+  "Cancel": "إلغاء",
+  "Group your products so they're easier to find and report on.": "نظّم منتجاتك لتسهيل العثور عليها وإعداد التقارير عنها.",
+  "Add category": "إضافة فئة",
+  "Loading categories...": "جارٍ تحميل الفئات...",
+  "Try again": "حاول مرة أخرى",
+  "Edit category": "تعديل الفئة",
+  "Category added": "تمت إضافة الفئة",
+  "Category updated": "تم تحديث الفئة",
+  "Category deleted": "تم حذف الفئة",
+  "Name": "الاسم",
+  "Description": "الوصف",
+  "Delete": "حذف",
+  "No description": "لا يوجد وصف",
+  "Stock management": "إدارة المخزون",
+  "Keep your stock in check. Review availability, catch low-stock items, and log every adjustment.": "تابع مخزونك، وراجع التوفر، واكتشف المنتجات منخفضة المخزون، وسجّل كل تعديل.",
+  "Adjust stock": "تعديل المخزون",
+  "Loading inventory": "جارٍ تحميل المخزون",
+  "Unable to load inventory": "تعذر تحميل المخزون",
+  "No products to track yet": "لا توجد منتجات لتتبعها بعد",
+  "Add products first, then manage their stock here.": "أضف المنتجات أولًا، ثم أدر مخزونها هنا.",
+  "Go to Products": "الانتقال إلى المنتجات",
+  "Stock updated for": "تم تحديث مخزون",
+  "Manage the people and companies that supply your products.": "إدارة الأفراد والشركات الذين يزودونك بالمنتجات.",
+  "Add supplier": "إضافة مورد",
+  "Search suppliers": "البحث عن الموردين",
+  "All statuses": "كل الحالات",
+  "Inactive": "غير نشط",
+  "Supplier": "المورد",
+  "Contact": "جهة الاتصال",
+  "Email / Phone": "البريد الإلكتروني / الهاتف",
+  "No suppliers match these filters": "لا يوجد موردون يطابقون عوامل التصفية",
+  "No suppliers yet": "لا يوجد موردون بعد",
+  "Try a different search or status.": "جرّب بحثًا أو حالة مختلفة.",
+  "Add your first supplier to connect it with products.": "أضف أول مورد لربطه بالمنتجات.",
+  "Supplier name": "اسم المورد",
+  "Contact person": "الشخص المسؤول",
+  "Phone": "الهاتف",
+  "Address": "العنوان",
+  "Save changes": "حفظ التغييرات",
+  "Saving...": "جارٍ الحفظ...",
+  "Delete supplier": "حذف المورد",
+  "Edit supplier": "تعديل المورد",
+  "Supplier added": "تمت إضافة المورد",
+  "Supplier updated": "تم تحديث المورد",
+  "Supplier deleted": "تم حذف المورد",
+  "Sales performance for the dates you choose.": "أداء المبيعات للفترة التي تختارها.",
+  "Unable to load the report": "تعذر تحميل التقرير",
+  "Loading report": "جارٍ تحميل التقرير",
+  "No sales in this period": "لا توجد مبيعات خلال هذه الفترة",
+  "Try a wider date range. Sales appear here as soon as they are recorded.": "جرّب فترة زمنية أطول. ستظهر المبيعات هنا فور تسجيلها.",
+  "Choose both a start and an end date.": "يرجى اختيار تاريخي البداية والنهاية.",
+  "The start date must be on or before the end date.": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساويًا له.",
+  "Overview": "نظرة عامة",
+  "Products": "المنتجات",
+  "Categories": "الفئات",
+  "Suppliers": "الموردون",
+  "Sales Orders": "طلبات البيع",
+  "Inventory": "المخزون",
+  "Reports": "التقارير",
+  "Settings": "الإعدادات",
+  "Stockly Overview": "نظرة عامة على Stockly",
+  "Go to Overview": "الانتقال إلى النظرة العامة",
+  "INVENTORY MANAGER": "إدارة المخزون",
+  "Main": "القائمة الرئيسية",
+  "Log in": "تسجيل الدخول",
+  "Register": "إنشاء حساب",
+  "New Order": "طلب جديد",
+  "Open account settings": "فتح إعدادات الحساب",
+  "Account": "الحساب",
+  "User": "مستخدم",
+  "Account management": "إدارة الحساب",
+  "Manage your profile, notifications, and account security.": "إدارة ملفك الشخصي وإشعاراتك وأمان حسابك.",
+  "My Profile": "ملفي الشخصي",
+  "Notifications": "الإشعارات",
+  "Security": "الأمان",
+  "Personal information and profile picture": "المعلومات الشخصية والصورة",
+  "Verify a new email address": "التحقق من عنوان بريد إلكتروني جديد",
+  "Email Verification": "التحقق من البريد الإلكتروني",
+  "Manage your account information and preferences.": "إدارة معلومات حسابك وتفضيلاتك.",
+  "Personal settings": "الإعدادات الشخصية",
+  "Choose which updates you want to receive.": "اختر التحديثات التي ترغب في تلقيها.",
+  "Low-stock alerts": "تنبيهات انخفاض المخزون",
+  "Get notified when products reach their reorder level.": "احصل على إشعار عند وصول المنتجات إلى حد إعادة الطلب.",
+  "Stock activity": "حركة المخزون",
+  "Get notified when stock is added, removed, or adjusted.": "احصل على إشعار عند إضافة المخزون أو إزالته أو تعديله.",
+  "Sales activity": "حركة المبيعات",
+  "Get notified when a sale is completed or cancelled.": "احصل على إشعار عند إتمام عملية بيع أو إلغائها.",
+  "Product activity": "نشاط المنتجات",
+  "Get notified when products are created, updated, archived, or restored.": "احصل على إشعار عند إنشاء المنتجات أو تحديثها أو أرشفتها أو استعادتها.",
+  "Unable to load notification preferences.": "تعذر تحميل تفضيلات الإشعارات.",
+  "Notification preferences saved.": "تم حفظ تفضيلات الإشعارات.",
+  "Unable to save this preference.": "تعذر حفظ هذا التفضيل.",
+  "Loading preferences...": "جارٍ تحميل التفضيلات...",
+  "Notification preferences": "تفضيلات الإشعارات",
+};
+
+function getInitialLanguage() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "ar" ? "ar" : "en";
+  } catch (error) {
+    console.error("Unable to read the saved language preference.", error);
+    return "en";
+  }
+}
+
+export function LanguageProvider({ children }) {
+  const [language, setLanguage] = useState(getInitialLanguage);
+  const isArabic = language === "ar";
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, language);
+    } catch (error) {
+      console.error("Unable to save the language preference.", error);
+    }
+  }, [isArabic, language]);
+
+  const value = useMemo(
+    () => ({
+      language,
+      isArabic,
+      setLanguage,
+      toggleLanguage: () => setLanguage((current) => current === "ar" ? "en" : "ar"),
+      t: (text) => isArabic ? (arabicTranslations[text] || text) : text,
+    }),
+    [isArabic, language],
+  );
+
+  return (
+    <LanguageContext.Provider value={value}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+

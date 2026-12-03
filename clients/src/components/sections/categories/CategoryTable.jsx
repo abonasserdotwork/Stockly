@@ -1,13 +1,16 @@
+import { useLanguage } from "../../../hooks/useLanguage";
+
 export default function CategoryTable({ categories, onEdit, onDelete }) {
+  const { t } = useLanguage();
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="text-sm font-semibold text-muted">
-            <th className="px-4 py-3">Name</th>
-            <th className="hidden px-4 py-3 sm:table-cell">Description</th>
-            <th className="px-4 py-3">Products</th>
-            <th className="whitespace-nowrap px-4 py-3 text-right">Actions</th>
+            <th className="px-4 py-3">{t("Name")}</th>
+            <th className="hidden px-4 py-3 sm:table-cell">{t("Description")}</th>
+            <th className="px-4 py-3">{t("Products")}</th>
+            <th className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>
           </tr>
         </thead>
         <tbody>
@@ -19,7 +22,7 @@ export default function CategoryTable({ categories, onEdit, onDelete }) {
               <td className="px-4 py-3 font-semibold">
                 {category.name}
                 <p className="mt-1 max-w-48 truncate text-xs font-normal text-muted sm:hidden">
-                  {category.description || "No description"}
+                  {category.description || t("No description")}
                 </p>
               </td>
               <td className="hidden px-4 py-3 text-sm text-muted sm:table-cell">
@@ -36,14 +39,14 @@ export default function CategoryTable({ categories, onEdit, onDelete }) {
                   onClick={() => onEdit(category)}
                   className="mr-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-page focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
                 >
-                  Edit
+                  {t("Edit")}
                 </button>
                 <button
                   type="button"
                   onClick={() => onDelete(category)}
                   className="rounded-lg border border-danger px-3 py-1.5 text-sm font-semibold text-danger transition hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger/20"
                 >
-                  Delete
+                  {t("Delete")}
                 </button>
               </td>
             </tr>

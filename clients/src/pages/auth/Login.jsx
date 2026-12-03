@@ -10,8 +10,10 @@ import Button from "../../components/ui/Button";
 import { loginSchema } from "../../schemas/authSchemas";
 import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function Login() {
+  const { t } = useLanguage();
   const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -46,7 +48,7 @@ export default function Login() {
   };
 
   return (
-    <AuthCard title="Log in" subtitle="Welcome back to Stockly">
+    <AuthCard title={t("Log in")} subtitle={t("Welcome back to Stockly")}>
       {location.state?.verificationSuccess && (
         <p
           role="status"
@@ -59,22 +61,22 @@ export default function Login() {
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <Input
-          label="Email"
+          label={t("Email")}
           type="email"
-          placeholder="Enter your email"
+          placeholder={t("Enter your email")}
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
         />
         <PasswordInput
-          label="Password"
-          placeholder="Enter your password"
+          label={t("Password")}
+          placeholder={t("Enter your password")}
           autoComplete="current-password"
           error={errors.password?.message}
           {...register("password")}
         />
         <Button type="submit" fullWidth loading={isSubmitting}>
-          Log in
+          {t("Log in")}
         </Button>
       </form>
 
@@ -83,19 +85,19 @@ export default function Login() {
           to="/forgot-password"
           className="font-semibold text-primary hover:text-primary-hover"
         >
-          Forgot password?
+          {t("Forgot password?")}
         </Link>
       </div>
 
       <hr className="my-6 border-border" />
 
       <p className="text-center text-sm text-muted">
-        New to Stockly?{" "}
+        {t("New to Stockly?")}{" "}
         <Link
           to="/register"
           className="font-semibold text-primary hover:text-primary-hover"
         >
-          Create an account
+          {t("Create an account")}
         </Link>
       </p>
     </AuthCard>

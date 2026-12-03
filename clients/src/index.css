@@ -91,6 +91,16 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html[lang="ar"] body {
+    font-family:
+      "Noto Sans Arabic Variable", "Noto Sans Arabic", var(--font-sans);
+  }
+
+  html[lang="ar"] input,
+  html[lang="ar"] textarea {
+    unicode-bidi: plaintext;
+  }
+
   /* Keep numbers aligned in columns (prices, quantities, stock) */
   table,
   input[type="number"] {

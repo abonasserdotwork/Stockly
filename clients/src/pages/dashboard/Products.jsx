@@ -5,6 +5,7 @@ import { useCategories } from "../../hooks/useCategories";
 import { useSuppliers } from "../../hooks/useSuppliers";
 import { useDebounce } from "../../hooks/useDebounce";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import { useLanguage } from "../../hooks/useLanguage";
 
 import Modal from "../../components/ui/Modal";
 import Button from "../../components/ui/Button";
@@ -19,6 +20,7 @@ import ProductForm from "../../components/sections/products/ProductForm";
 const PAGE_SIZE = 10;
 
 export default function Products() {
+  const { t } = useLanguage();
   const { categories } = useCategories();
   const { suppliers } = useSuppliers();
 
@@ -111,10 +113,10 @@ export default function Products() {
     <section className="w-full p-4 text-ink sm:p-6">
       <header className="mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
-          <h1 className="mb-1 text-2xl font-bold">Products</h1>
-          <p className="text-sm text-muted">Everything you sell, with price and stock at a glance.</p>
+          <h1 className="mb-1 text-2xl font-bold">{t("Products")}</h1>
+          <p className="text-sm text-muted">{t("Everything you sell, with price and stock at a glance.")}</p>
         </div>
-        <Button onClick={() => setEditing({})}>Add product</Button>
+        <Button onClick={() => setEditing({})}>{t("Add product")}</Button>
       </header>
 
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -142,16 +144,16 @@ export default function Products() {
             {filtersActive ? (
               <EmptyState
                 icon={Package}
-                title="No products match these filters"
-                message="Try a different search or clear the filters."
-                action={<Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
+                title={t("No products match these filters")}
+                message={t("Try a different search or clear the filters.")}
+                action={<Button variant="outline" onClick={clearFilters}>{t("Clear filters")}</Button>}
               />
             ) : (
               <EmptyState
                 icon={Package}
-                title="No products yet"
-                message="Add your first product to start tracking stock."
-                action={<Button onClick={() => setEditing({})}>Add product</Button>}
+                title={t("No products yet")}
+                message={t("Add your first product to start tracking stock.")}
+                action={<Button onClick={() => setEditing({})}>{t("Add product")}</Button>}
               />
             )}
           </div>
@@ -178,7 +180,7 @@ export default function Products() {
       </div>
 
       {editing && (
-        <Modal title={editing.id ? "Edit product" : "Add product"} size="lg" onClose={() => setEditing(null)}>
+        <Modal title={t(editing.id ? "Edit product" : "Add product")} size="lg" onClose={() => setEditing(null)}>
           <ProductForm
             product={editing}
             categories={categories}
@@ -190,19 +192,19 @@ export default function Products() {
       )}
 
       {archiving && (
-        <Modal title="Archive product" onClose={() => setArchiving(null)}>
+        <Modal title={t("Archive product")} onClose={() => setArchiving(null)}>
           <p className="text-sm leading-6 text-ink">
             Archive "{archiving.name}"? It will be hidden from the product list. You can restore it any
             time from the Archived filter.
           </p>
           <div className="mt-6 flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setArchiving(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setArchiving(null)}>{t("Cancel")}</Button>
             <button
               type="button"
               onClick={handleArchive}
               className="h-11 rounded-md border border-danger bg-danger px-4 text-sm font-semibold text-surface transition hover:bg-danger/90"
             >
-              Archive product
+              {t("Archive product")}
             </button>
           </div>
         </Modal>

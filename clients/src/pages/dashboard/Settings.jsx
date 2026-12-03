@@ -11,6 +11,7 @@ import MyProfile from "../../components/sections/settings/MyProfile";
 import EmailVerification from "../../components/sections/settings/EmailVerification";
 import NotificationsSettings from "../../components/sections/settings/NotificationsSettings";
 import SecuritySettings from "../../components/sections/settings/SecuritySettings";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const tabs = [
   { id: "profile", label: "My Profile", icon: UserRound },
@@ -19,6 +20,7 @@ const tabs = [
 ];
 
 export default function Settings() {
+  const { t } = useLanguage();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isEmailVerification = location.pathname.endsWith("/profile/email");
@@ -47,13 +49,13 @@ export default function Settings() {
         <div className="mb-2 flex items-center gap-2 text-primary">
           <Settings2 size={17} />
           <span className="text-xs font-bold uppercase tracking-[0.15em]">
-            Account management
+            {t("Account management")}
           </span>
         </div>
 
-        <h1 className="text-2xl font-bold text-ink">Settings</h1>
+        <h1 className="text-2xl font-bold text-ink">{t("Settings")}</h1>
         <p className="mt-1 text-sm text-muted">
-          Manage your profile, notifications, and account security.
+          {t("Manage your profile, notifications, and account security.")}
         </p>
       </header>
 
@@ -73,7 +75,7 @@ export default function Settings() {
                 }`}
               >
                 <Icon size={19} />
-                {label}
+                {t(label)}
               </button>
             ))}
           </nav>

@@ -1,5 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import logo from "/assets/logo-full.svg";
+import LanguageToggle from "../components/ui/LanguageToggle";
+import { useLanguage } from "../hooks/useLanguage";
 
 const btn =
   "inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-colors";
@@ -13,10 +15,11 @@ const registerClass = () =>
   `${btn} bg-primary text-white hover:bg-primary-hover`;
 
 export default function PublicNavbar() {
+  const { t } = useLanguage();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-md">
       <nav
-        aria-label="Main"
+        aria-label={t("Main")}
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"
       >
         <Link to="/" aria-label="Stockly home" className="flex items-center">
@@ -24,11 +27,12 @@ export default function PublicNavbar() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageToggle />
           <NavLink to="/login" className={loginClass}>
-            Log in
+            {t("Log in")}
           </NavLink>
           <NavLink to="/register" className={registerClass}>
-            Register
+            {t("Register")}
           </NavLink>
         </div>
       </nav>

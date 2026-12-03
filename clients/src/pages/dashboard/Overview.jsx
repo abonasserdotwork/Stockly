@@ -6,6 +6,7 @@ import Panel from "../../components/ui/Panel";
 import StatCard from "../../components/ui/StatCard";
 import Button from "../../components/ui/Button";
 import { dashboardService } from "../../services/dashboardService";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const SalesChart = lazy(() =>
   import("../../components/sections/dashboard/DashboardCharts").then((module) => ({
@@ -31,6 +32,7 @@ const money = (value) =>
   new Intl.NumberFormat("en-EG", { style: "currency", currency: "EGP" }).format(Number(value) || 0);
 
 function Overview() {
+  const { t } = useLanguage();
   const [overview, setOverview] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -57,28 +59,28 @@ function Overview() {
   const stats = overview
     ? [
       {
-        label: "Total products",
+        label: t("Total products"),
         value: overview.summary.totalProducts.toLocaleString(),
         detail: `Across ${overview.summary.categoryCount} categories`,
         tone: "primary",
         icon: Boxes,
       },
       {
-        label: "Inventory value",
+        label: t("Inventory value"),
         value: money(overview.summary.inventoryValue),
-        detail: "At cost, all active products",
+        detail: t("At cost, all active products"),
         tone: "info",
         icon: CircleDollarSign,
       },
       {
-        label: "Low-stock items",
+        label: t("Low-stock items"),
         value: overview.summary.lowStockCount.toLocaleString(),
         detail: "At or below reorder level",
         tone: "warning",
         icon: AlertTriangle,
       },
       {
-        label: "Sales, last 30 days",
+        label: t("Sales, last 30 days"),
         value: money(overview.summary.salesLast30Days),
         detail: `${overview.summary.completedSalesLast30Days} completed sales`,
         tone: "primary",
@@ -91,12 +93,12 @@ function Overview() {
     return (
       <main className="space-y-6 p-4 sm:p-6">
         <header>
-          <h1 className="text-2xl font-semibold text-ink">Overview</h1>
-          <p className="mt-2 text-sm text-muted">Stock health and sales at a glance.</p>
+          <h1 className="text-2xl font-semibold text-ink">{t("Overview")}</h1>
+          <p className="mt-2 text-sm text-muted">{t("Stock health and sales at a glance.")}</p>
         </header>
         <div role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-5">
           <p className="text-sm text-ink">{error}</p>
-          <Button className="mt-3" variant="outline" onClick={loadOverview}>Try again</Button>
+          <Button className="mt-3" variant="outline" onClick={loadOverview}>{t("Try again")}</Button>
         </div>
       </main>
     );
@@ -105,28 +107,28 @@ function Overview() {
   return (
     <main className="space-y-6 p-4 sm:p-6">
       <header>
-        <h1 className="text-2xl font-semibold text-ink">Overview</h1>
+        <h1 className="text-2xl font-semibold text-ink">{t("Overview")}</h1>
         <p className="mt-2 text-sm text-muted">
-          Live stock health and sales at a glance.
+          {t("Live stock health and sales at a glance.")}
         </p>
       </header>
 
       <section
-        aria-label="Inventory and sales summary"
+        aria-label={t("Inventory and sales summary")}
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {isLoading
           ? ["Total products", "Inventory value", "Low-stock items", "Sales, last 30 days"].map((label) => (
-            <StatCard key={label} label={label} loading />
+            <StatCard key={label} label={t(label)} loading />
           ))
           : stats.map((stat) => <StatCard key={stat.label} {...stat} />)}
       </section>
 
-      <section aria-label="Sales and stock charts" className="grid gap-6 xl:grid-cols-2">
+      <section aria-label={t("Sales and stock charts")} className="grid gap-6 xl:grid-cols-2">
         <Panel
-          title="Sales over time"
+          title={t("Sales over time")}
           empty={!isLoading && overview.salesTrend.every((item) => item.total === 0)}
-          emptyMessage="Completed sales will appear here as orders are recorded."
+          emptyMessage={t("Completed sales will appear here as orders are recorded.")}
         >
           {isLoading ? (
             <div className="skeleton h-56 w-full" aria-label="Loading sales chart" />
@@ -138,9 +140,9 @@ function Overview() {
         </Panel>
 
         <Panel
-          title="Stock by category"
+          title={t("Stock by category")}
           empty={!isLoading && overview.stockByCategory.length === 0}
-          emptyMessage="Stock levels will appear here when products are added."
+          emptyMessage={t("Stock levels will appear here when products are added.")}
         >
           {isLoading ? (
             <div className="space-y-5" aria-label="Loading stock categories">
@@ -156,10 +158,10 @@ function Overview() {
 
       <section aria-label="Inventory and sales details" className="grid gap-6 xl:grid-cols-2">
         <Panel
-          title="Low-stock items"
+          title={t("Low-stock items")}
           empty={!isLoading && overview.lowStockItems.length === 0}
-          emptyMessage="There are no low-stock products to show."
-          action={<Link className="shrink-0 text-sm font-medium text-primary hover:underline" to="/dashboard/inventory">View inventory</Link>}
+          emptyMessage={t("There are no low-stock products to show.")}
+          action={<Link className="shrink-0 text-sm font-medium text-primary hover:underline" to="/dashboard/inventory">{t("View inventory")}</Link>}
         >
           {isLoading ? (
             <div className="space-y-3" aria-label="Loading low-stock products">
@@ -173,10 +175,10 @@ function Overview() {
         </Panel>
 
         <Panel
-          title="Recent sales"
+          title={t("Recent sales")}
           empty={!isLoading && overview.recentSales.length === 0}
-          emptyMessage="Completed and cancelled sales will appear here."
-          action={<Link className="shrink-0 text-sm font-medium text-primary hover:underline" to="/dashboard/sales">View all sales</Link>}
+          emptyMessage={t("Completed and cancelled sales will appear here.")}
+          action={<Link className="shrink-0 text-sm font-medium text-primary hover:underline" to="/dashboard/sales">{t("View all sales")}</Link>}
         >
           {isLoading ? (
             <div className="space-y-3" aria-label="Loading recent sales">
@@ -187,10 +189,10 @@ function Overview() {
               <table className="w-full min-w-[32rem] border-collapse text-left">
                 <thead className="border-b border-border">
                   <tr>
-                    <th className={tableHeaderCellClass} scope="col">Invoice</th>
-                    <th className={tableHeaderCellClass} scope="col">Total</th>
-                    <th className={tableHeaderCellClass} scope="col">Status</th>
-                    <th className={tableHeaderCellClass} scope="col">Date</th>
+                    <th className={tableHeaderCellClass} scope="col">{t("Invoice")}</th>
+                    <th className={tableHeaderCellClass} scope="col">{t("Total")}</th>
+                    <th className={tableHeaderCellClass} scope="col">{t("Status")}</th>
+                    <th className={tableHeaderCellClass} scope="col">{t("Date")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -200,7 +202,7 @@ function Overview() {
                       <td className={tableCellClass}>{money(sale.total)}</td>
                       <td className={tableCellClass}>
                         <Badge tone={sale.status === "cancelled" ? "danger" : "success"}>
-                          {sale.status === "cancelled" ? "Cancelled" : "Completed"}
+                          {sale.status === "cancelled" ? t("Cancelled") : t("Completed")}
                         </Badge>
                       </td>
                       <td className={tableCellClass}>

@@ -12,12 +12,14 @@ import { useProducts } from "../../hooks/useProducts";
 import { useStockMovements } from "../../hooks/useStockMovements";
 import { stockService } from "../../services/stockService";
 import { getStockStatus } from "../../utils/stockStatus";
+import { useLanguage } from "../../hooks/useLanguage";
 
 // Defined outside the component so the object stays the same between renders
 const PRODUCT_PARAMS = { status: "active", sort: "name", limit: 100 };
 const MOVEMENTS_PAGE_SIZE = 10;
 
 function Inventory() {
+  const { isArabic, t } = useLanguage();
   const {
     products: fetchedProducts,
     pagination,
@@ -90,7 +92,7 @@ function Inventory() {
     await refreshProducts();
     if (movementPage === 1) await refreshMovements();
     else setMovementPage(1); // changing the page reloads the history by itself
-    setNotice(`Stock updated for ${product.name}.`);
+    setNotice(`${t("Stock updated for")} ${product.name}.`);
     closeAdjustment();
   }
 
@@ -109,20 +111,20 @@ function Inventory() {
       )}
 
       {firstLoad ? (
-        <div className="space-y-3" aria-busy="true" aria-label="Loading inventory">
+        <div className="space-y-3" aria-busy="true" aria-label={t("Loading inventory")}>
           <div className="skeleton h-28 w-full" />
           <div className="skeleton h-72 w-full" />
         </div>
       ) : error ? (
-        <ErrorState title="Unable to load inventory" message={error} onRetry={refreshProducts} />
+        <ErrorState title={t("Unable to load inventory")} message={error} onRetry={refreshProducts} />
       ) : products.length === 0 ? (
         <EmptyState
           icon={Package}
-          title="No products to track yet"
-          message="Add products first, then manage their stock here."
+          title={t("No products to track yet")}
+          message={t("Add products first, then manage their stock here.")}
           action={
             <Link to="/dashboard/products" className="font-semibold text-primary underline">
-              Go to Products
+              {t("Go to Products")}
             </Link>
           }
         />
@@ -130,7 +132,9 @@ function Inventory() {
         <>
           {pagination.total > PRODUCT_PARAMS.limit && (
             <p className="rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-ink" role="status">
-              Showing the first {PRODUCT_PARAMS.limit} of {pagination.total} active products.
+              {isArabic
+                ? `عرض أول ${PRODUCT_PARAMS.limit} من ${pagination.total} منتج نشط.`
+                : `Showing the first ${PRODUCT_PARAMS.limit} of ${pagination.total} active products.`}
             </p>
           )}
 

@@ -8,6 +8,7 @@ import ErrorState from "../../components/ui/ErrorState";
 import ReportFilters from "../../components/sections/reports/ReportFilters";
 import ReportSummary from "../../components/sections/reports/ReportSummary";
 import SalesTable from "../../components/sections/reports/SalesTable";
+import { useLanguage } from "../../hooks/useLanguage";
 
 // recharts is big, so the two charts load only when this page opens (same as Overview)
 const SalesTrendChart = lazy(() => import("../../components/sections/reports/SalesTrendChart"));
@@ -24,6 +25,7 @@ function getRangeError(from, to) {
 }
 
 export default function Reports() {
+  const { t } = useLanguage();
   const [from, setFrom] = useState(() => daysAgoISO(29));
   const [to, setTo] = useState(todayISO);
   const [page, setPage] = useState(1);
@@ -43,8 +45,8 @@ export default function Reports() {
   return (
     <section className="w-full space-y-6 p-4 text-ink sm:p-6">
       <header>
-        <h1 className="mb-1 text-2xl font-bold">Reports</h1>
-        <p className="text-sm text-muted">Sales performance for the dates you choose.</p>
+        <h1 className="mb-1 text-2xl font-bold">{t("Reports")}</h1>
+        <p className="text-sm text-muted">{t("Sales performance for the dates you choose.")}</p>
       </header>
 
       <ReportFilters
@@ -57,9 +59,9 @@ export default function Reports() {
       />
 
       {error ? (
-        <ErrorState title="Unable to load the report" message={error} onRetry={refresh} />
+        <ErrorState title={t("Unable to load the report")} message={error} onRetry={refresh} />
       ) : firstLoad ? (
-        <div className="space-y-6" aria-busy="true" aria-label="Loading report">
+        <div className="space-y-6" aria-busy="true" aria-label={t("Loading report")}>
           <ReportSummary summary={null} />
           <div className="skeleton h-64 w-full" />
         </div>
@@ -67,8 +69,8 @@ export default function Reports() {
         noSales ? (
           <EmptyState
             icon={ChartNoAxesCombined}
-            title="No sales in this period"
-            message="Try a wider date range. Sales appear here as soon as they are recorded."
+            title={t("No sales in this period")}
+            message={t("Try a wider date range. Sales appear here as soon as they are recorded.")}
           />
         ) : (
           <div className={`space-y-6 ${isLoading ? "opacity-60 transition" : ""}`} aria-busy={isLoading}>

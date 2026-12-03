@@ -27,7 +27,9 @@ Stockly helps small and medium businesses track products, manage stock levels, r
 ## Features
 
 **Authentication & Roles**
-- Register, login, and logout with JWT
+- Register with email OTP verification; unverified accounts cannot log in
+- Reset passwords using an emailed OTP
+- Login and logout with JWT
 - Password hashing with bcrypt
 - Protected routes and admin-only areas
 
@@ -173,10 +175,17 @@ CLIENT_URL=http://localhost:5173
 MONGO_URI="mongodb+srv://<user>.mongodb.net/stockly"
 ACCESS_TOKEN_SECRET=Secret_Token
 REFRESH_TOKEN_SECRET=Secret_Refresh_Token
+EMAIL_VERIFICATION_SECRET=Use_a_long_random_secret
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-smtp-user
+SMTP_PASS=your-smtp-password
+SMTP_FROM="Stockly <no-reply@example.com>"
 NODE_ENV=development
 ```
 
-Use `server/.env` as a starting point. If frontend configuration is added later, keep it in `clients/.env` and expose only non-secret values prefixed with `VITE_`; Vite embeds these values in browser assets.
+Configure SMTP to deliver registration verification and password reset codes. `EMAIL_VERIFICATION_SECRET` should be a long, random server-only secret; if omitted, the server uses `ACCESS_TOKEN_SECRET` to hash OTP codes. If frontend configuration is added later, keep it in `clients/.env` and expose only non-secret values prefixed with `VITE_`; Vite embeds these values in browser assets.
 
 Set `UPLOADS_DIR=./uploads` in `server/.env` for local development. On Vercel, add backend settings (including `MONGO_URI`, auth secrets, `CLIENT_URL`, and any SMTP settings) under **Project Settings → Environment Variables**; Vercel does not read the repository's `.env` at runtime. Set `UPLOADS_DIR=/tmp/stocky-uploads` there as well. The app exports its Express handler for Vercel and connects to MongoDB on API requests. Vercel's temporary upload directory can be cleared between invocations, so use persistent object storage for avatars that must remain available.
 

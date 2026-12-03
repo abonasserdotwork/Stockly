@@ -45,6 +45,13 @@ const protect = async (req, res, next) => {
             });
         }
 
+        if (!user.isEmailVerified) {
+            return res.status(401).json({
+                success: false,
+                message: "Please verify your email address before accessing your account.",
+            });
+        }
+
         req.user = user;
         return next();
     } catch (err) {

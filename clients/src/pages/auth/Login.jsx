@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AuthCard from "../../components/ui/AuthCard";
@@ -14,6 +14,7 @@ import { getErrorMessage } from "../../utils/getErrorMessage";
 export default function Login() {
   const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const {
@@ -28,12 +29,32 @@ export default function Login() {
       await login(data);
       navigate("/dashboard", { replace: true });
     } catch (error) {
+      if (error.response?.data?.code === "EMAIL_NOT_VERIFIED") {
+        navigate("/verify-email", {
+          replace: true,
+          state: {
+            email: data.email,
+            notice: error.response.data.message,
+            noticeIsError: !error.response.data.emailSent,
+          },
+        });
+        return;
+      }
+
       setServerError(getErrorMessage(error));
     }
   };
 
   return (
     <AuthCard title="Log in" subtitle="Welcome back to Stockly">
+      {location.state?.verificationSuccess && (
+        <p
+          role="status"
+          className="mb-4 rounded-md bg-success-soft p-3 text-sm text-ink"
+        >
+          {location.state.verificationSuccess}
+        </p>
+      )}
       <Alert>{serverError}</Alert>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -56,6 +77,15 @@ export default function Login() {
           Log in
         </Button>
       </form>
+
+      <div className="mt-4 flex flex-wrap justify-between gap-2 text-sm">
+        <Link
+          to="/forgot-password"
+          className="font-semibold text-primary hover:text-primary-hover"
+        >
+          Forgot password?
+        </Link>
+      </div>
 
       <hr className="my-6 border-border" />
 

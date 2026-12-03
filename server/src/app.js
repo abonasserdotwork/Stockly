@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const PORT = process.env.PORT || 5000;
+const clientOrigin = process.env.CLIENT_URL?.trim().replace(/\/+$/, "") || "http://localhost:5173";
 const app = express();
 const { uploadsDirectory } = require("./utils/uploadPaths");
 
@@ -12,7 +13,7 @@ const { connectDB } = require("./config/db.config");
 
 app.use(express.json());
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: clientOrigin,
     credentials: true,
 }));
 app.use(cookieParser());

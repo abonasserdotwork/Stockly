@@ -1,34 +1,70 @@
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import Panel from "../../ui/Panel";
-import { formatCurrency } from "../../../utils/formatters";
+import { formatCompactCurrency, formatCurrency } from "../../../utils/formatters";
+
+const shorten = (text) => (text.length > 16 ? `${text.slice(0, 15)}…` : text);
 
 // products = [{ productId, name, sku, units, revenue }] sorted by revenue
 export default function TopProducts({ products }) {
-  const max = Math.max(...products.map((p) => p.revenue), 1);
-
   return (
     <Panel
       title="Top products"
       empty={products.length === 0}
       emptyMessage="Best sellers will appear here once there are completed sales."
     >
-      <ul className="space-y-5">
-        {products.map((product) => (
-          <li key={product.productId}>
-            <div className="mb-2 flex items-start justify-between gap-4 text-sm">
-              <div className="min-w-0">
-                <p className="truncate font-medium text-ink">{product.name}</p>
-                <p className="text-xs text-muted">
-                  {product.sku} · {product.units} units
-                </p>
-              </div>
-              <span className="shrink-0 font-semibold text-ink">{formatCurrency(product.revenue)}</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-page" aria-hidden="true">
-              <div className="h-full rounded-full bg-chart-1" style={{ width: `${(product.revenue / max) * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div
+        role="img"
+        aria-label={`Top ${products.length} products by revenue. Best seller: ${products[0]?.name}, ${formatCurrency(products[0]?.revenue)}`}
+        className="w-full"
+        style={{ height: Math.max(220, products.length * 56) }}
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={products} layout="vertical" margin={{ top: 4, right: 52, left: 4, bottom: 4 }}>
+            <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" horizontal={false} />
+            <XAxis
+              type="number"
+              tickFormatter={formatCompactCurrency}
+              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              type="category"
+              dataKey="name"
+              tickFormatter={shorten}
+              tick={{ fill: "#1f2a24", fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              width={110}
+            />
+            <Tooltip
+              labelFormatter={(name, payload) => {
+                const item = payload?.[0]?.payload;
+                return item ? `${name} (${item.sku}) · ${item.units} units` : name;
+              }}
+              formatter={(value) => [formatCurrency(value), "Revenue"]}
+              contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
+            />
+            <Bar dataKey="revenue" fill="#3f7d5c" radius={[0, 5, 5, 0]} maxBarSize={24}>
+              <LabelList
+                dataKey="revenue"
+                position="right"
+                formatter={formatCompactCurrency}
+                style={{ fill: "#1f2a24", fontSize: 11, fontWeight: 600 }}
+              />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </Panel>
   );
 }

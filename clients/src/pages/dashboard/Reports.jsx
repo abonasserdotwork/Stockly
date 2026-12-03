@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ChartNoAxesCombined } from "lucide-react";
 import { useSalesReport } from "../../hooks/useSalesReport";
 import { daysAgoISO, daysBetween, todayISO } from "../../utils/dates";
@@ -7,9 +7,11 @@ import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
 import ReportFilters from "../../components/sections/reports/ReportFilters";
 import ReportSummary from "../../components/sections/reports/ReportSummary";
-import SalesTrendChart from "../../components/sections/reports/SalesTrendChart";
-import TopProducts from "../../components/sections/reports/TopProducts";
 import SalesTable from "../../components/sections/reports/SalesTable";
+
+// recharts is big, so the two charts load only when this page opens (same as Overview)
+const SalesTrendChart = lazy(() => import("../../components/sections/reports/SalesTrendChart"));
+const TopProducts = lazy(() => import("../../components/sections/reports/TopProducts"));
 
 const PAGE_SIZE = 10;
 const MAX_DAYS = 366; // same limit as the server
@@ -72,8 +74,12 @@ export default function Reports() {
           <div className={`space-y-6 ${isLoading ? "opacity-60 transition" : ""}`} aria-busy={isLoading}>
             <ReportSummary summary={report.summary} />
             <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-              <SalesTrendChart series={report.series} />
-              <TopProducts products={report.topProducts} />
+              <Suspense fallback={<div className="skeleton h-72 w-full" aria-label="Loading sales chart" />}>
+                <SalesTrendChart series={report.series} />
+              </Suspense>
+              <Suspense fallback={<div className="skeleton h-72 w-full" aria-label="Loading top products" />}>
+                <TopProducts products={report.topProducts} />
+              </Suspense>
             </div>
             <SalesTable
               sales={report.sales}

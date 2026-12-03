@@ -14,6 +14,6 @@ router.post("/", createProductValidator, validate, adminOnly, createProduct);
 router.get("/:id", getProduct);
 router.put("/:id", updateProductValidator, validate, adminOnly, updateProduct);
 router.patch("/:id/archive", adminOnly, archiveProduct);
-router.patch("/:id/restore", restoreProduct);
+router.patch("/:id/restore", adminOnly, restoreProduct);
 
 module.exports = router;

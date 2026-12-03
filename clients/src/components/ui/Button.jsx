@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const variants = {
   primary:
@@ -17,6 +18,8 @@ export default function Button({
   type = "button",
   ...props
 }) {
+  const { t } = useLanguage();
+
   return (
     <button
       type={type}
@@ -29,7 +32,7 @@ export default function Button({
       {...props}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-      {children}
+      {typeof children === "string" ? t(children) : children}
     </button>
   );
 }

@@ -1,6 +1,7 @@
 
 import { NavLink, Outlet } from "react-router-dom";
 import { UserRound, Mail, ChevronRight, Settings2 } from "lucide-react";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const settingsLinks = [
   {
@@ -18,22 +19,24 @@ const settingsLinks = [
 ];
 
 export default function SettingsLayout() {
+  const { t } = useLanguage();
+
   return (
     <main className="w-full min-w-0 p-4 sm:p-6 lg:p-8">
       <header className="mb-7">
         <div className="mb-2 flex items-center gap-2 text-primary">
           <Settings2 size={17} />
           <span className="text-xs font-bold uppercase tracking-[0.15em]">
-            Account management
+            {t("Account management")}
           </span>
         </div>
 
         <h1 className="text-2xl font-bold text-ink">
-          Settings
+          {t("Settings")}
         </h1>
 
         <p className="mt-1 text-sm text-muted">
-          Manage your account information and preferences.
+          {t("Manage your account information and preferences.")}
         </p>
       </header>
 
@@ -41,7 +44,7 @@ export default function SettingsLayout() {
         <aside className="overflow-hidden rounded-xl border border-border bg-surface shadow-card">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
-              Personal settings
+              {t("Personal settings")}
             </h2>
           </div>
 
@@ -63,10 +66,10 @@ export default function SettingsLayout() {
 
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">
-                    {name}
+                    {t(name)}
                   </span>
                   <span className="mt-0.5 block text-xs opacity-75">
-                    {description}
+                    {t(description)}
                   </span>
                 </span>
 

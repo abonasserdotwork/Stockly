@@ -56,6 +56,16 @@
 
     /* Motion */
   --animate-blob: blob-drift 18s ease-in-out infinite;
+  --animate-ride: ride 9s linear infinite;
+  @keyframes ride {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(100vw); }
+  }
+  --animate-bob: bob 0.5s ease-in-out infinite;
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
   @keyframes blob-drift {
     0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
     50% { transform: translate3d(40px, 30px, 0) scale(1.12); }

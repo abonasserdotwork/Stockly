@@ -1,4 +1,5 @@
 import Card from "./Card";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const toneClasses = {
   primary: { icon: "bg-primary/10 text-primary", value: "text-ink" },
@@ -16,6 +17,7 @@ export default function StatCard({
   loading = false,
   className = "",
 }) {
+  const { t } = useLanguage();
   const styles = toneClasses[tone] ?? toneClasses.primary;
 
   if (loading) {
@@ -23,7 +25,7 @@ export default function StatCard({
       <Card
         as="article"
         aria-busy="true"
-        aria-label={`Loading ${label ?? "statistic"}`}
+        aria-label={t("Loading {{label}}", { label: t(label ?? "statistic") })}
         className={`flex items-start justify-between gap-4 p-5 ${className}`}
       >
         <div className="min-w-0 flex-1 space-y-3">
@@ -42,11 +44,11 @@ export default function StatCard({
       className={`group flex items-start justify-between gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-pop ${className}`}
     >
       <div className="min-w-0">
-        <p className="text-sm font-medium text-muted">{label}</p>
+        <p className="text-sm font-medium text-muted">{t(label)}</p>
         <p className={`mt-2 text-3xl font-bold tracking-tight ${styles.value}`}>
           {value}
         </p>
-        {detail && <p className="mt-1 text-xs text-muted">{detail}</p>}
+        {detail && <p className="mt-1 text-xs text-muted">{t(detail)}</p>}
       </div>
       {Icon && (
         <div

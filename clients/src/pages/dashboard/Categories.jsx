@@ -120,7 +120,7 @@ export default function Categories() {
           </p>
         ) : error ? (
           <div className="px-4 py-10 text-center text-sm text-muted">
-            <p>{error}</p>
+            <p>{t(error)}</p>
 
             <button
               type="button"

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Bell, CheckCheck, LoaderCircle, X } from "lucide-react";
 import notificationsService from "../../../services/notificationsService";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function NotificationCenter() {
+  const { t, language } = useLanguage();
+  const locale = language === "ar" ? "ar-EG" : "en-US";
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -82,7 +85,7 @@ export default function NotificationCenter() {
       <button
         type="button"
         onClick={handleOpen}
-        aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+        aria-label={`${t("Notifications")}${unreadCount ? `, ${t("Unread notifications: {{number}}", { number: unreadCount })}` : ""}`}
         aria-expanded={open}
         className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted transition hover:bg-page hover:text-ink"
       >
@@ -97,14 +100,14 @@ export default function NotificationCenter() {
 
       {open && (
         <section
-          aria-label="Notifications"
+          aria-label={t("Notifications")}
           className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
-              <h2 className="text-sm font-bold text-ink">Notifications</h2>
+              <h2 className="text-sm font-bold text-ink">{t("Notifications")}</h2>
               <p className="text-xs text-muted">
-                {unreadCount} unread
+                {t("Unread notifications: {{number}}", { number: unreadCount })}
               </p>
             </div>
 
@@ -113,8 +116,8 @@ export default function NotificationCenter() {
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  title="Mark all as read"
-                  aria-label="Mark all as read"
+                  title={t("Mark all as read")}
+                  aria-label={t("Mark all as read")}
                   className="rounded-lg p-2 text-muted hover:bg-page hover:text-primary"
                 >
                   <CheckCheck size={17} />
@@ -124,7 +127,7 @@ export default function NotificationCenter() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close notifications"
+                aria-label={t("Close notifications")}
                 className="rounded-lg p-2 text-muted hover:bg-page hover:text-ink"
               >
                 <X size={17} />
@@ -134,7 +137,7 @@ export default function NotificationCenter() {
 
           {error && (
             <p role="alert" className="px-4 py-3 text-xs text-danger">
-              {error}
+              {t(error)}
             </p>
           )}
 
@@ -142,11 +145,11 @@ export default function NotificationCenter() {
             {loading ? (
               <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted">
                 <LoaderCircle size={17} className="animate-spin" />
-                Loading...
+                {t("Loading...")}
               </div>
             ) : notifications.length === 0 ? (
               <p className="p-8 text-center text-sm text-muted">
-                You're all caught up. No notifications yet.
+                {t("You're all caught up. No notifications yet.")}
               </p>
             ) : (
               notifications.map((item) => (
@@ -163,15 +166,15 @@ export default function NotificationCenter() {
 
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold text-ink">
-                        {item.title}
+                        {t(item.title)}
                       </h3>
 
                       <p className="mt-1 text-xs leading-5 text-muted">
-                        {item.message}
+                        {t(item.message)}
                       </p>
 
                       <p className="mt-2 text-[11px] text-muted">
-                        {new Date(item.createdAt).toLocaleString()}
+                        {new Date(item.createdAt).toLocaleString(locale)}
                       </p>
 
                       {!item.readAt && (
@@ -180,7 +183,7 @@ export default function NotificationCenter() {
                           onClick={() => handleMarkRead(item._id)}
                           className="mt-2 text-xs font-semibold text-primary hover:underline"
                         >
-                          Mark as read
+                          {t("Mark as read")}
                         </button>
                       )}
                     </div>

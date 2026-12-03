@@ -10,8 +10,10 @@ import Button from "../../components/ui/Button";
 import { resetPasswordSchema } from "../../schemas/authSchemas";
 import * as authService from "../../services/authService";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function ForgotPassword() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [codeRequested, setCodeRequested] = useState(false);
@@ -66,7 +68,7 @@ export default function ForgotPassword() {
       <Alert>{error}</Alert>
       {message && (
         <p role="status" className="mb-4 rounded-md bg-success-soft p-3 text-sm text-ink">
-          {message}
+          {t(message)}
         </p>
       )}
 
@@ -143,9 +145,9 @@ export default function ForgotPassword() {
       )}
       {!completed && (
         <p className="mt-5 text-center text-sm text-muted">
-          Remembered it?{" "}
+          {t("Remembered it?")}{" "}
           <Link to="/login" className="font-semibold text-primary hover:text-primary-hover">
-            Log in
+            {t("Log in")}
           </Link>
         </p>
       )}

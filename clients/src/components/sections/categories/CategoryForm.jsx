@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const inputClass =
   "w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-ink outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/20";
@@ -11,6 +12,7 @@ export default function CategoryForm({
   onSave,
   onClose,
 }) {
+  const { t } = useLanguage();
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(
     category?.description ?? "",
@@ -65,7 +67,7 @@ export default function CategoryForm({
     <form onSubmit={submit} noValidate>
       <label className="mb-4 block">
         <span className="mb-1.5 block text-sm font-semibold text-ink">
-          Name
+          {t("Name")}
         </span>
 
         <input
@@ -85,14 +87,14 @@ export default function CategoryForm({
             id="category-name-error"
             className="mt-1.5 block text-xs text-danger"
           >
-            {error}
+            {t(error)}
           </span>
         )}
       </label>
 
       <label className="mb-4 block">
         <span className="mb-1.5 block text-sm font-semibold text-ink">
-          Description (optional)
+          {t("Description (optional)")}
         </span>
 
         <textarea
@@ -109,7 +111,7 @@ export default function CategoryForm({
           onClick={onClose}
           className="rounded-lg border border-border px-4 py-2 font-semibold text-ink transition hover:bg-page"
         >
-          Cancel
+          {t("Cancel")}
         </button>
 
         <button
@@ -118,10 +120,10 @@ export default function CategoryForm({
           className="rounded-lg border border-primary bg-primary px-4 py-2 font-semibold text-surface transition hover:border-primary-hover hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving
-            ? "Saving..."
+            ? t("Saving...")
             : category?.id
-              ? "Save changes"
-              : "Add category"}
+              ? t("Save changes")
+              : t("Add category")}
         </button>
       </div>
     </form>

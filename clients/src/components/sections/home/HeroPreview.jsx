@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Badge from "../../ui/Badge";
 import CountUp from "../../ui/CountUp";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const lowStock = [
   { name: "Oat Milk 1L", left: "4 left", tone: "warning", icon: TriangleAlert, label: "Low stock" },
@@ -42,6 +43,7 @@ function Chip({ className, delay, children }) {
 
 // A coded "screenshot" of the dashboard. It tilts toward the pointer.
 export default function HeroPreview() {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -73,7 +75,7 @@ export default function HeroPreview() {
           <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
-          <span className="ml-3 text-xs font-medium text-muted">Overview</span>
+          <span className="ml-3 text-xs font-medium text-muted">{t("Overview")}</span>
         </div>
 
         <div className="grid grid-cols-[52px_minmax(0,1fr)] text-left">
@@ -101,7 +103,7 @@ export default function HeroPreview() {
                   <span className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ${tint}`}>
                     <Icon size={15} />
                   </span>
-                  <p className="truncate text-[11px] font-medium text-muted sm:text-xs">{label}</p>
+                  <p className="truncate text-[11px] font-medium text-muted sm:text-xs">{t(label)}</p>
                   <p className="mt-0.5 truncate text-base font-bold text-ink sm:text-2xl">{value}</p>
                 </div>
               ))}
@@ -109,7 +111,7 @@ export default function HeroPreview() {
 
             <div className="grid gap-3 md:grid-cols-[3fr_2fr]">
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="mb-2 text-sm font-semibold text-ink">Sales over time</p>
+                <p className="mb-2 text-sm font-semibold text-ink">{t("Sales over time")}</p>
                 <svg viewBox="0 0 400 120" className="h-28 w-full" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1">
@@ -138,13 +140,13 @@ export default function HeroPreview() {
               </div>
 
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="mb-2 text-sm font-semibold text-ink">Low-stock items</p>
+                <p className="mb-2 text-sm font-semibold text-ink">{t("Low-stock items")}</p>
                 <ul className="space-y-2">
                   {lowStock.map((item) => (
                     <li key={item.name} className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-ink">{item.name}</p>
-                        <p className="text-[11px] text-muted">{item.left}</p>
+                        <p className="truncate text-xs font-semibold text-ink">{t(item.name)}</p>
+                        <p className="text-[11px] text-muted">{t(item.left)}</p>
                       </div>
                       <Badge tone={item.tone} icon={item.icon} label={item.label} className="shrink-0" />
                     </li>
@@ -158,11 +160,11 @@ export default function HeroPreview() {
 
       <Chip className="-top-4 left-10 lg:left-14" delay={0}>
         <CircleCheck size={16} className="text-success" />
-        Sale INV-1042 completed
+        {t("Sale INV-1042 completed")}
       </Chip>
       <Chip className="-bottom-4 right-10 lg:right-14" delay={1.2}>
         <TriangleAlert size={16} className="text-warning" />
-        Oat Milk 1L is running low
+        {t("Oat Milk 1L is running low")}
       </Chip>
     </div>
   );

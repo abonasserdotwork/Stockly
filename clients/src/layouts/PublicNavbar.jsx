@@ -22,7 +22,7 @@ export default function PublicNavbar() {
         aria-label={t("Main")}
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"
       >
-        <Link to="/" aria-label="Stockly home" className="flex items-center">
+        <Link to="/" aria-label={t("Stockly home")} className="flex items-center">
           <img src={logo} alt="Stockly" className="h-8 w-auto sm:h-9" />
         </Link>
 

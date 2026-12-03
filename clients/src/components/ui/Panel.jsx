@@ -1,6 +1,7 @@
 import Card from "./Card";
 import EmptyState from "./EmptyState";
 import ErrorState from "./ErrorState";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function Panel({
   title,
@@ -13,6 +14,7 @@ export default function Panel({
   emptyMessage = "There is no data to display.",
   error,
 }) {
+  const { t } = useLanguage();
   const errorMessage =
     typeof error === "string" ? error : error?.message;
 
@@ -20,7 +22,7 @@ export default function Panel({
     <Card as="section" className={`p-5 sm:p-6 ${className}`}>
       {(title || action) && (
         <header className="mb-4 flex items-center justify-between gap-4">
-          {title && <h2 className="text-lg font-semibold text-ink">{title}</h2>}
+          {title && <h2 className="text-lg font-semibold text-ink">{t(title)}</h2>}
           {action}
         </header>
       )}

@@ -19,7 +19,7 @@ const PRODUCT_PARAMS = { status: "active", sort: "name", limit: 100 };
 const MOVEMENTS_PAGE_SIZE = 10;
 
 function Inventory() {
-  const { isArabic, t } = useLanguage();
+  const { t } = useLanguage();
   const {
     products: fetchedProducts,
     pagination,
@@ -132,9 +132,10 @@ function Inventory() {
         <>
           {pagination.total > PRODUCT_PARAMS.limit && (
             <p className="rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-ink" role="status">
-              {isArabic
-                ? `عرض أول ${PRODUCT_PARAMS.limit} من ${pagination.total} منتج نشط.`
-                : `Showing the first ${PRODUCT_PARAMS.limit} of ${pagination.total} active products.`}
+              {t("Showing the first {{limit}} of {{total}} active products.", {
+                limit: PRODUCT_PARAMS.limit,
+                total: pagination.total,
+              })}
             </p>
           )}
 

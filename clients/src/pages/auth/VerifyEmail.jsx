@@ -6,8 +6,10 @@ import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import * as authService from "../../services/authService";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function VerifyEmail() {
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState(location.state?.email || "");
@@ -65,7 +67,7 @@ export default function VerifyEmail() {
       <Alert>{error}</Alert>
       {message && (
         <p role="status" className="mb-4 rounded-md bg-success-soft p-3 text-sm text-ink">
-          {message}
+          {t(message)}
         </p>
       )}
 

@@ -28,11 +28,12 @@ const tableHeaderCellClass =
   "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted";
 const tableCellClass = "px-4 py-3 text-sm text-ink";
 
-const money = (value) =>
-  new Intl.NumberFormat("en-EG", { style: "currency", currency: "EGP" }).format(Number(value) || 0);
+const money = (value, locale) =>
+  new Intl.NumberFormat(locale, { style: "currency", currency: "EGP" }).format(Number(value) || 0);
 
 function Overview() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const locale = language === "ar" ? "ar-EG" : "en-EG";
   const [overview, setOverview] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,29 +61,29 @@ function Overview() {
     ? [
       {
         label: t("Total products"),
-        value: overview.summary.totalProducts.toLocaleString(),
-        detail: `Across ${overview.summary.categoryCount} categories`,
+        value: overview.summary.totalProducts.toLocaleString(locale),
+        detail: t("Across {{number}} categories", { number: overview.summary.categoryCount.toLocaleString(locale) }),
         tone: "primary",
         icon: Boxes,
       },
       {
         label: t("Inventory value"),
-        value: money(overview.summary.inventoryValue),
+        value: money(overview.summary.inventoryValue, locale),
         detail: t("At cost, all active products"),
         tone: "info",
         icon: CircleDollarSign,
       },
       {
         label: t("Low-stock items"),
-        value: overview.summary.lowStockCount.toLocaleString(),
+        value: overview.summary.lowStockCount.toLocaleString(locale),
         detail: "At or below reorder level",
         tone: "warning",
         icon: AlertTriangle,
       },
       {
         label: t("Sales, last 30 days"),
-        value: money(overview.summary.salesLast30Days),
-        detail: `${overview.summary.completedSalesLast30Days} completed sales`,
+        value: money(overview.summary.salesLast30Days, locale),
+        detail: t("{{number}} completed sales", { number: overview.summary.completedSalesLast30Days.toLocaleString(locale) }),
         tone: "primary",
         icon: ShoppingBag,
       },
@@ -97,7 +98,7 @@ function Overview() {
           <p className="mt-2 text-sm text-muted">{t("Stock health and sales at a glance.")}</p>
         </header>
         <div role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-5">
-          <p className="text-sm text-ink">{error}</p>
+          <p className="text-sm text-ink">{t(error)}</p>
           <Button className="mt-3" variant="outline" onClick={loadOverview}>{t("Try again")}</Button>
         </div>
       </main>
@@ -131,9 +132,9 @@ function Overview() {
           emptyMessage={t("Completed sales will appear here as orders are recorded.")}
         >
           {isLoading ? (
-            <div className="skeleton h-56 w-full" aria-label="Loading sales chart" />
+            <div className="skeleton h-56 w-full" aria-label={t("Loading sales chart")} />
           ) : (
-            <Suspense fallback={<div className="skeleton h-56 w-full" aria-label="Loading sales chart" />}>
+            <Suspense fallback={<div className="skeleton h-56 w-full" aria-label={t("Loading sales chart")} />}>
               <SalesChart trend={overview.salesTrend} />
             </Suspense>
           )}
@@ -145,18 +146,18 @@ function Overview() {
           emptyMessage={t("Stock levels will appear here when products are added.")}
         >
           {isLoading ? (
-            <div className="space-y-5" aria-label="Loading stock categories">
+            <div className="space-y-5" aria-label={t("Loading stock categories")}>
               {Array.from({ length: 4 }, (_, index) => <div key={index} className="skeleton h-8 w-full" />)}
             </div>
           ) : (
-            <Suspense fallback={<div className="skeleton h-56 w-full" aria-label="Loading stock chart" />}>
+            <Suspense fallback={<div className="skeleton h-56 w-full" aria-label={t("Loading stock chart")} />}>
               <StockCategoryChart categories={overview.stockByCategory} />
             </Suspense>
           )}
         </Panel>
       </section>
 
-      <section aria-label="Inventory and sales details" className="grid gap-6 xl:grid-cols-2">
+      <section aria-label={t("Inventory and sales details")} className="grid gap-6 xl:grid-cols-2">
         <Panel
           title={t("Low-stock items")}
           empty={!isLoading && overview.lowStockItems.length === 0}
@@ -164,11 +165,11 @@ function Overview() {
           action={<Link className="shrink-0 text-sm font-medium text-primary hover:underline" to="/dashboard/inventory">{t("View inventory")}</Link>}
         >
           {isLoading ? (
-            <div className="space-y-3" aria-label="Loading low-stock products">
+            <div className="space-y-3" aria-label={t("Loading low-stock products")}>
               {Array.from({ length: 3 }, (_, index) => <div key={index} className="skeleton h-10 w-full" />)}
             </div>
           ) : (
-            <Suspense fallback={<div className="skeleton h-56 w-full" aria-label="Loading low-stock chart" />}>
+            <Suspense fallback={<div className="skeleton h-56 w-full" aria-label={t("Loading low-stock chart")} />}>
               <LowStockChart items={overview.lowStockItems} />
             </Suspense>
           )}
@@ -181,7 +182,7 @@ function Overview() {
           action={<Link className="shrink-0 text-sm font-medium text-primary hover:underline" to="/dashboard/sales">{t("View all sales")}</Link>}
         >
           {isLoading ? (
-            <div className="space-y-3" aria-label="Loading recent sales">
+            <div className="space-y-3" aria-label={t("Loading recent sales")}>
               {Array.from({ length: 3 }, (_, index) => <div key={index} className="skeleton h-10 w-full" />)}
             </div>
           ) : (
@@ -199,14 +200,14 @@ function Overview() {
                   {overview.recentSales.map((sale) => (
                     <tr key={sale._id}>
                       <td className={tableCellClass}>{sale.invoiceNumber}</td>
-                      <td className={tableCellClass}>{money(sale.total)}</td>
+                      <td className={tableCellClass}>{money(sale.total, locale)}</td>
                       <td className={tableCellClass}>
                         <Badge tone={sale.status === "cancelled" ? "danger" : "success"}>
                           {sale.status === "cancelled" ? t("Cancelled") : t("Completed")}
                         </Badge>
                       </td>
                       <td className={tableCellClass}>
-                        {new Date(sale.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                        {new Date(sale.createdAt).toLocaleDateString(locale, { month: "short", day: "numeric" })}
                       </td>
                     </tr>
                   ))}

@@ -1,6 +1,7 @@
 import Button from "../../ui/Button";
 import Input from "../../ui/Input";
 import { daysAgoISO, todayISO } from "../../../utils/dates";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const PRESETS = [
   { label: "Last 7 days", days: 7 },
@@ -9,6 +10,7 @@ const PRESETS = [
 ];
 
 export default function ReportFilters({ from, to, error, onFromChange, onToChange, onPreset }) {
+  const { t } = useLanguage();
   const today = todayISO();
 
   return (
@@ -30,7 +32,7 @@ export default function ReportFilters({ from, to, error, onFromChange, onToChang
       </div>
       {error && (
         <p role="alert" className="mt-3 text-sm font-medium text-ink">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

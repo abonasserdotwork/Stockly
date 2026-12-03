@@ -1,6 +1,8 @@
 import { Search, TriangleAlert } from "lucide-react";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 function StockStatus({ product }) {
+  const { t } = useLanguage();
   const isLowStock = product.quantity <= product.reorderLevel;
   const styles = product.quantity === 0
     ? { badge: "bg-danger-soft text-danger", label: "Out of stock" }
@@ -10,7 +12,7 @@ function StockStatus({ product }) {
 
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${styles.badge}`}>
-      {styles.label}
+      {t(styles.label)}
     </span>
   );
 }
@@ -27,22 +29,23 @@ export default function StockLevels({
   onStockFilterChange,
   onAdjustStock,
 }) {
+  const { t } = useLanguage();
   const categories = [...new Set(products.map((product) => product.category))];
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
       <div className="flex flex-col gap-5 border-b border-border p-5 lg:flex-row lg:items-end lg:justify-between lg:px-6">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-ink">Stock levels</h2>
+          <h2 className="text-lg font-bold tracking-tight text-ink">{t("Stock levels")}</h2>
           <p className="mt-1 text-sm text-muted">
             {lowStockProducts.length
-              ? `${lowStockProducts.length} ${lowStockProducts.length === 1 ? "item needs" : "items need"} replenishment`
-              : "All products are above their reorder levels"}
+              ? t(`${lowStockProducts.length === 1 ? "{{number}} item needs replenishment" : "{{number}} items need replenishment"}`, { number: lowStockProducts.length })
+              : t("All products are above their reorder levels")}
           </p>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:flex lg:items-center">
           <label className="relative sm:col-span-2 lg:col-span-1">
-            <span className="sr-only">Search products</span>
+            <span className="sr-only">{t("Search products")}</span>
             <Search
               size={17}
               aria-hidden="true"
@@ -52,32 +55,32 @@ export default function StockLevels({
               type="search"
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Search name or SKU"
+              placeholder={t("Search name or SKU")}
               className="h-11 w-full rounded-lg border border-border bg-page/50 pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-muted/80 focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/10 lg:w-56"
             />
           </label>
           <label>
-            <span className="sr-only">Filter by category</span>
+            <span className="sr-only">{t("Filter by category")}</span>
             <select
               value={categoryFilter}
               onChange={(event) => onCategoryChange(event.target.value)}
               className="h-11 w-full rounded-lg border border-border bg-page/50 px-3 text-sm text-ink outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/10 lg:w-40"
             >
-              <option>All categories</option>
+              <option value="All categories">{t("All categories")}</option>
               {categories.map((category) => <option key={category}>{category}</option>)}
             </select>
           </label>
           <label>
-            <span className="sr-only">Filter by stock status</span>
+            <span className="sr-only">{t("Filter by stock status")}</span>
             <select
               value={stockFilter}
               onChange={(event) => onStockFilterChange(event.target.value)}
               className="h-11 w-full rounded-lg border border-border bg-page/50 px-3 text-sm text-ink outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/10 lg:w-40"
             >
-              <option>All stock</option>
-              <option>Low stock</option>
-              <option>In stock</option>
-              <option>Out of stock</option>
+              <option value="All stock">{t("All stock")}</option>
+              <option value="Low stock">{t("Low stock")}</option>
+              <option value="In stock">{t("In stock")}</option>
+              <option value="Out of stock">{t("Out of stock")}</option>
             </select>
           </label>
         </div>
@@ -89,9 +92,9 @@ export default function StockLevels({
             <TriangleAlert size={16} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-bold text-ink">Reorder attention needed</p>
+            <p className="text-sm font-bold text-ink">{t("Reorder attention needed")}</p>
             <p className="mt-1 text-sm leading-5 text-muted">
-              {lowStockProducts.map((product) => `${product.name} (${product.quantity} left)`).join(" · ")}
+              {lowStockProducts.map((product) => t("{{name}} ({{quantity}} left)", { name: product.name, quantity: product.quantity })).join(" · ")}
             </p>
           </div>
         </div>
@@ -101,12 +104,12 @@ export default function StockLevels({
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-page/70 text-xs uppercase tracking-[0.08em] text-muted">
             <tr>
-              <th scope="col" className="px-6 py-3.5 font-semibold">Product</th>
-              <th scope="col" className="px-4 py-3.5 font-semibold">Category</th>
-              <th scope="col" className="px-4 py-3.5 text-right font-semibold">On hand</th>
-              <th scope="col" className="px-4 py-3.5 text-right font-semibold">Reorder at</th>
-              <th scope="col" className="px-4 py-3.5 font-semibold">Status</th>
-              <th scope="col" className="px-6 py-3.5 text-right font-semibold">Action</th>
+              <th scope="col" className="px-6 py-3.5 font-semibold">{t("Product")}</th>
+              <th scope="col" className="px-4 py-3.5 font-semibold">{t("Category")}</th>
+              <th scope="col" className="px-4 py-3.5 text-right font-semibold">{t("On hand")}</th>
+              <th scope="col" className="px-4 py-3.5 text-right font-semibold">{t("Reorder at")}</th>
+              <th scope="col" className="px-4 py-3.5 font-semibold">{t("Status")}</th>
+              <th scope="col" className="px-6 py-3.5 text-right font-semibold">{t("Action")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -125,9 +128,9 @@ export default function StockLevels({
                     type="button"
                     onClick={() => onAdjustStock(product)}
                     className="rounded-md px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
-                    aria-label={`Adjust stock for ${product.name}`}
+                    aria-label={t("Adjust stock for {{name}}", { name: product.name })}
                   >
-                    Adjust
+                    {t("Adjust")}
                   </button>
                 </td>
               </tr>
@@ -135,7 +138,7 @@ export default function StockLevels({
             {filteredProducts.length === 0 && (
               <tr>
                 <td colSpan="6" className="px-4 py-10 text-center text-sm text-muted">
-                  No products match these filters.
+                  {t("No products match these filters.")}
                 </td>
               </tr>
             )}

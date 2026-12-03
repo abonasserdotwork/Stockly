@@ -11,10 +11,13 @@ import {
 } from "recharts";
 import Panel from "../../ui/Panel";
 import { formatCompactCurrency, formatCurrency, formatShortDate } from "../../../utils/formatters";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 // series = [{ date, total, count }], one entry per day.
 // Revenue is the area (left axis); the number of sales is the dashed line (right axis).
 export default function SalesTrendChart({ series }) {
+  const { t, language } = useLanguage();
+  const locale = language === "ar" ? "ar-EG" : "en-US";
   const revenue = series.reduce((sum, day) => sum + day.total, 0);
   const sales = series.reduce((sum, day) => sum + day.count, 0);
 
@@ -22,7 +25,12 @@ export default function SalesTrendChart({ series }) {
     <Panel title="Revenue and sales by day">
       <div
         role="img"
-        aria-label={`Revenue and number of sales per day from ${formatShortDate(series[0].date)} to ${formatShortDate(series[series.length - 1].date)}: ${formatCurrency(revenue)} from ${sales} completed sales`}
+        aria-label={t("Revenue and number of sales per day from {{from}} to {{to}}: {{revenue}} from {{sales}} completed sales", {
+          from: formatShortDate(series[0].date, locale),
+          to: formatShortDate(series[series.length - 1].date, locale),
+          revenue: formatCurrency(revenue, locale),
+          sales: sales.toLocaleString(locale),
+        })}
         className="h-72 w-full"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -36,7 +44,7 @@ export default function SalesTrendChart({ series }) {
             <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="date"
-              tickFormatter={formatShortDate}
+              tickFormatter={(date) => formatShortDate(date, locale)}
               tick={{ fill: "#5f6f65", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
@@ -44,7 +52,7 @@ export default function SalesTrendChart({ series }) {
             />
             <YAxis
               yAxisId="revenue"
-              tickFormatter={formatCompactCurrency}
+              tickFormatter={(value) => formatCompactCurrency(value, locale)}
               tick={{ fill: "#5f6f65", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
@@ -60,11 +68,11 @@ export default function SalesTrendChart({ series }) {
               width={32}
             />
             <Tooltip
-              labelFormatter={formatShortDate}
-              formatter={(value, name) => [name === "Revenue" ? formatCurrency(value) : value, name]}
+              labelFormatter={(date) => formatShortDate(date, locale)}
+              formatter={(value, name) => [name === "Revenue" ? formatCurrency(value, locale) : value, t(name)]}
               contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
             />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Legend formatter={(value) => t(value)} wrapperStyle={{ fontSize: 12 }} />
             <Area
               yAxisId="revenue"
               type="monotone"

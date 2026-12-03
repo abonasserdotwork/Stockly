@@ -18,6 +18,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "client": "npm run dev --prefix clients",
     "server": "npm run start --prefix server",
+    "build": "npm run build --prefix clients && npm run build --prefix server",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "start": "npm run dev"
   },

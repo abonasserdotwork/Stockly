@@ -14,6 +14,7 @@ import {
 
 import { useAuth } from "../../../context/AuthContext";
 import profileService from "../../../services/profileService";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
@@ -44,6 +45,7 @@ const inputClass =
   "h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 export default function MyProfile() {
+  const { t } = useLanguage();
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
   const fileInput = useRef(null);
@@ -184,7 +186,7 @@ export default function MyProfile() {
       <div className="rounded-xl border border-border bg-surface p-8 text-center">
         <LoaderCircle className="mx-auto animate-spin text-primary" />
         <p className="mt-3 text-sm text-muted">
-          Loading profile...
+          {t("Loading profile...")}
         </p>
       </div>
     );
@@ -194,10 +196,10 @@ export default function MyProfile() {
     <div className="space-y-5">
       <div>
         <h2 className="text-lg font-bold text-ink">
-          My Profile
+          {t("My Profile")}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Update your personal information and profile picture.
+          {t("Update your personal information and profile picture.")}
         </p>
       </div>
 
@@ -207,7 +209,7 @@ export default function MyProfile() {
           className="flex items-center gap-2 rounded-lg border border-success/20 bg-success-soft p-3 text-sm text-ink"
         >
           <CheckCircle2 size={18} className="shrink-0 text-success" />
-          {message}
+          {t(message)}
         </div>
       )}
 
@@ -217,7 +219,7 @@ export default function MyProfile() {
           className="flex items-center gap-2 rounded-lg border border-danger/20 bg-danger-soft p-3 text-sm text-ink"
         >
           <AlertCircle size={18} className="shrink-0 text-danger" />
-          {error}
+          {t(error)}
         </div>
       )}
 
@@ -227,11 +229,11 @@ export default function MyProfile() {
           <div className="flex items-center gap-2">
             <Camera size={18} className="text-primary" />
             <h3 className="font-bold text-ink">
-              Profile picture
+              {t("Profile picture")}
             </h3>
           </div>
           <p className="mt-1 text-xs text-muted">
-            Your picture appears in the dashboard header.
+            {t("Your picture appears in the dashboard header.")}
           </p>
         </div>
 
@@ -240,7 +242,7 @@ export default function MyProfile() {
             {avatarUrl && failedAvatarUrl !== avatarUrl ? (
               <img
                 src={avatarUrl}
-                alt="Profile"
+                alt={t("Profile")}
                 className="h-full w-full object-cover"
                 onError={() => setFailedAvatarUrl(avatarUrl)}
               />
@@ -254,7 +256,7 @@ export default function MyProfile() {
               {user.name}
             </p>
             <p className="mt-1 text-sm text-muted">
-              JPG, PNG or WEBP · Maximum 2 MB
+              {t("JPG, PNG or WEBP · Maximum 2 MB")}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -269,7 +271,7 @@ export default function MyProfile() {
                 ) : (
                   <Camera size={16} />
                 )}
-                {user.avatarUrl ? "Change picture" : "Upload picture"}
+                {t(user.avatarUrl ? "Change picture" : "Upload picture")}
               </button>
 
               {user.avatarUrl && (
@@ -284,7 +286,7 @@ export default function MyProfile() {
                   ) : (
                     <Trash2 size={16} />
                   )}
-                  Remove
+                  {t("Remove")}
                 </button>
               )}
             </div>
@@ -306,11 +308,11 @@ export default function MyProfile() {
           <div className="flex items-center gap-2">
             <UserRound size={18} className="text-primary" />
             <h3 className="font-bold text-ink">
-              Personal information
+              {t("Personal information")}
             </h3>
           </div>
           <p className="mt-1 text-xs text-muted">
-            Keep your account information up to date.
+            {t("Keep your account information up to date.")}
           </p>
         </div>
 
@@ -323,7 +325,7 @@ export default function MyProfile() {
               htmlFor="profile-name"
               className="block text-sm font-semibold text-ink"
             >
-              Full name
+              {t("Full name")}
             </label>
 
             <input
@@ -336,7 +338,7 @@ export default function MyProfile() {
               value={name}
               onChange={(event) => setName(event.target.value)}
               className={inputClass}
-              placeholder="Your full name"
+              placeholder={t("Your full name")}
             />
           </div>
 
@@ -345,7 +347,7 @@ export default function MyProfile() {
               htmlFor="profile-email"
               className="block text-sm font-semibold text-ink"
             >
-              Email address
+              {t("Email address")}
             </label>
 
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -362,12 +364,12 @@ export default function MyProfile() {
                 onClick={handleEmailEdit}
                 className="h-11 shrink-0 rounded-lg border border-border px-4 text-sm font-semibold text-primary transition hover:bg-page"
               >
-                Change email
+                {t("Change email")}
               </button>
             </div>
 
             <p className="text-xs text-muted">
-              Changing your email requires verification of the new address.
+              {t("Changing your email requires verification of the new address.")}
             </p>
           </div>
 
@@ -386,7 +388,7 @@ export default function MyProfile() {
               ) : (
                 <Save size={17} />
               )}
-              Save changes
+              {t("Save changes")}
             </button>
           </div>
         </form>

@@ -1,6 +1,9 @@
 import { useEffect } from "react";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function CategoryModal({ title, onClose, children }) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose();
@@ -26,7 +29,7 @@ export default function CategoryModal({ title, onClose, children }) {
           id="category-modal-title"
           className="mb-4 text-lg font-bold text-ink"
         >
-          {title}
+          {t(title)}
         </h2>
         {children}
       </div>

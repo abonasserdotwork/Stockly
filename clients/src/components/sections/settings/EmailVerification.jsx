@@ -12,11 +12,13 @@ import {
 
 import { useAuth } from "../../../context/AuthContext";
 import profileService from "../../../services/profileService";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 export default function EmailVerification() {
+  const { t } = useLanguage();
   const { user, updateUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -90,7 +92,7 @@ export default function EmailVerification() {
           className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-muted transition hover:text-primary"
         >
           <ArrowLeft size={16} />
-          Back to My Profile
+          {t("Back to My Profile")}
         </button>
 
         <div className="flex items-center gap-3">
@@ -100,10 +102,10 @@ export default function EmailVerification() {
 
           <div>
             <h2 className="text-lg font-bold text-ink">
-              Verify email address
+              {t("Verify email address")}
             </h2>
             <p className="mt-1 text-xs text-muted">
-              Securely update your Stockly account email.
+              {t("Securely update your Stockly account email.")}
             </p>
           </div>
         </div>
@@ -116,7 +118,7 @@ export default function EmailVerification() {
             className="flex gap-2 rounded-lg border border-success/20 bg-success-soft p-3 text-sm text-ink"
           >
             <CheckCircle2 size={18} className="shrink-0 text-success" />
-            {message}
+            {t(message)}
           </div>
         )}
 
@@ -126,7 +128,7 @@ export default function EmailVerification() {
             className="flex gap-2 rounded-lg border border-danger/20 bg-danger-soft p-3 text-sm text-ink"
           >
             <AlertCircle size={18} className="shrink-0 text-danger" />
-            {error}
+            {t(error)}
           </div>
         )}
 
@@ -136,7 +138,7 @@ export default function EmailVerification() {
               htmlFor="new-email"
               className="block text-sm font-semibold text-ink"
             >
-              New email address
+              {t("New email address")}
             </label>
 
             <input
@@ -151,7 +153,7 @@ export default function EmailVerification() {
                 setCode("");
               }}
               className={inputClass}
-              placeholder="you@example.com"
+              placeholder={t("you@example.com")}
             />
           </div>
 
@@ -169,7 +171,7 @@ export default function EmailVerification() {
             ) : (
               <Mail size={17} />
             )}
-            Send verification code
+            {t("Send verification code")}
           </button>
         </form>
 
@@ -180,10 +182,10 @@ export default function EmailVerification() {
           >
             <div>
               <h3 className="font-bold text-ink">
-                Enter your verification code
+                {t("Enter your verification code")}
               </h3>
               <p className="mt-1 text-sm text-muted">
-                Check your inbox for the six-digit code sent to{" "}
+                {t("Check your inbox for the six-digit code sent to")}{" "}
                 <strong className="break-all text-ink">{email}</strong>.
               </p>
             </div>
@@ -213,14 +215,14 @@ export default function EmailVerification() {
               {verifying && (
                 <LoaderCircle size={17} className="animate-spin" />
               )}
-              Verify and update email
+              {t("Verify and update email")}
             </button>
           </form>
         )}
 
         <div className="rounded-lg bg-page p-3 text-xs leading-5 text-muted">
           <ShieldCheck size={16} className="mb-1 text-primary" />
-          Your current email remains active until the new email is successfully verified.
+          {t("Your current email remains active until the new email is successfully verified.")}
         </div>
       </div>
     </div>

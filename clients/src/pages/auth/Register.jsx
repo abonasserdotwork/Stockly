@@ -10,8 +10,10 @@ import Button from "../../components/ui/Button";
 import { registerSchema } from "../../schemas/authSchemas";
 import * as authService from "../../services/authService";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function Register() {
+  const { t } = useLanguage();
   const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
 
@@ -86,14 +88,14 @@ const onSubmit = async ({ firstName, lastName, email, password }) => {
           {...register("confirmPassword")}
         />
         <Button type="submit" fullWidth loading={isSubmitting}>
-          Register
+          {t("Register")}
         </Button>
       </form>
       <hr className="my-6 border-border" />
       <p className="text-center text-sm text-muted">
-        Already have an account?{" "}
+        {t("Already have an account?")}{" "}
         <Link to="/login" className="font-semibold text-primary hover:text-primary-hover">
-          Log in
+          {t("Log in")}
         </Link>
       </p>
     </AuthCard>

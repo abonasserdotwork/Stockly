@@ -1,10 +1,14 @@
-import { useContext } from "react";
-import { LanguageContext } from "../context/localeContext";
+import { useTranslation } from "react-i18next";
 
 export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error("useLanguage must be used within a LanguageProvider.");
-  }
-  return context;
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage || i18n.language;
+
+  return {
+    t,
+    language,
+    isArabic: language === "ar",
+    setLanguage: (nextLanguage) => i18n.changeLanguage(nextLanguage),
+    toggleLanguage: () => i18n.changeLanguage(language === "ar" ? "en" : "ar"),
+  };
 }

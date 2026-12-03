@@ -61,7 +61,7 @@ export default function Settings() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside className="rounded-xl border border-border bg-surface p-2 shadow-card">
-          <nav aria-label="Settings sections" className="space-y-1">
+          <nav aria-label={t("Settings sections")} className="space-y-1">
             {tabs.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}

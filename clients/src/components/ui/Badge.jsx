@@ -12,6 +12,7 @@ export default function Badge({
   tone = "info",
   className = "",
 }) {
+  const { t } = useLanguage();
   const content = label ?? children;
 
   return (
@@ -19,7 +20,9 @@ export default function Badge({
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-ink ${toneClasses[tone] ?? toneClasses.info} ${className}`}
     >
       {Icon && <Icon aria-hidden="true" size={14} />}
-      {content}
+      {typeof content === "string" ? t(content) : content}
     </span>
   );
 }
+import { useLanguage } from "../../hooks/useLanguage";
+

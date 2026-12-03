@@ -8,8 +8,10 @@ import Select from "../../ui/Select";
 import Button from "../../ui/Button";
 import { productSchema } from "../../../schemas/productSchemas";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function ProductForm({ product, categories, suppliers = [], onSave, onClose }) {
+  const { t } = useLanguage();
   const isEdit = Boolean(product?.id);
   const [serverError, setServerError] = useState("");
 
@@ -69,9 +71,9 @@ export default function ProductForm({ product, categories, suppliers = [], onSav
 
       {noCategories && (
         <Alert>
-          You need a category before adding products.{" "}
+          {t("You need a category before adding products.")}{" "}
           <Link to="/dashboard/categories" className="font-semibold underline">
-            Create one first
+            {t("Create one first")}
           </Link>
           .
         </Alert>
@@ -88,13 +90,13 @@ export default function ProductForm({ product, categories, suppliers = [], onSav
         />
         <Input label="SKU" placeholder="e.g. BEV-014" error={errors.sku?.message} {...register("sku")} />
         <Select label="Category" error={errors.category?.message} {...register("category")}>
-          <option value="">Choose a category</option>
+          <option value="">{t("Choose a category")}</option>
           {categories.map((item) => (
             <option key={item.id} value={item.id}>{item.name}</option>
           ))}
         </Select>
         <Select label="Supplier (optional)" {...register("supplier")}>
-          <option value="">No supplier</option>
+          <option value="">{t("No supplier")}</option>
           {suppliers.filter((item) => item.isActive).map((item) => (
             <option key={item.id} value={item.id}>{item.name}</option>
           ))}
@@ -140,7 +142,7 @@ export default function ProductForm({ product, categories, suppliers = [], onSav
         />
         <div className="sm:col-span-2">
           <label htmlFor="product-description" className="mb-1.5 block text-sm font-medium text-ink">
-            Description (optional)
+            {t("Description (optional)")}
           </label>
           <textarea
             id="product-description"
@@ -149,14 +151,14 @@ export default function ProductForm({ product, categories, suppliers = [], onSav
             {...register("description")}
           />
           {errors.description && (
-            <p className="mt-1.5 text-xs font-medium text-danger">{errors.description.message}</p>
+            <p className="mt-1.5 text-xs font-medium text-danger">{t(errors.description.message)}</p>
           )}
         </div>
       </div>
 
       {isEdit && (
         <p className="mt-3 text-xs text-muted">
-          Stock on hand can't be edited here. Use Adjust stock in Inventory so every change is recorded.
+          {t("Stock on hand can't be edited here. Use Adjust stock in Inventory so every change is recorded.")}
         </p>
       )}
 

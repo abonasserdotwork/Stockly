@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Tags,
 } from "lucide-react";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const history = [
   { icon: ArrowDownToLine, change: "+24", text: "Supplier delivery" },
@@ -17,6 +18,8 @@ const history = [
 
 // Hovering a card lights up the spot under the pointer.
 function FeatureCard({ icon: Icon, title, text, className = "", children }) {
+  const { t } = useLanguage();
+
   function handleMove(event) {
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
@@ -40,8 +43,8 @@ function FeatureCard({ icon: Icon, title, text, className = "", children }) {
         <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
           <Icon size={20} aria-hidden="true" />
         </span>
-        <h3 className="text-lg font-semibold text-ink">{title}</h3>
-        <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
+        <h3 className="text-lg font-semibold text-ink">{t(title)}</h3>
+        <p className="mt-1.5 text-sm leading-6 text-muted">{t(text)}</p>
         {children}
       </div>
     </article>
@@ -49,14 +52,16 @@ function FeatureCard({ icon: Icon, title, text, className = "", children }) {
 }
 
 export default function FeaturesSection() {
+  const { t } = useLanguage();
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Stock, sales and suppliers, in one calm place
+          {t("Stock, sales and suppliers, in one calm place")}
         </h2>
         <p className="mt-3 text-muted sm:text-lg">
-          Everything a small shop does every day, without the spreadsheet.
+          {t("Everything a small shop does every day, without the spreadsheet.")}
         </p>
       </div>
 
@@ -72,7 +77,7 @@ export default function FeaturesSection() {
               <li key={text} className="flex items-center gap-3 text-sm">
                 <Icon size={15} className="text-primary" aria-hidden="true" />
                 <span className="w-8 font-bold text-ink">{change}</span>
-                <span className="text-muted">{text}</span>
+                <span className="text-muted">{t(text)}</span>
               </li>
             ))}
           </ul>
@@ -102,7 +107,7 @@ export default function FeaturesSection() {
 
       <p className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-center text-sm text-muted">
         <ShieldCheck size={16} className="shrink-0 text-primary" aria-hidden="true" />
-        Private by default: every page sits behind a sign-in.
+        {t("Private by default: every page sits behind a sign-in.")}
       </p>
     </section>
   );

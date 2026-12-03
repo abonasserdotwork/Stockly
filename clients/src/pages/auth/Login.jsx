@@ -54,7 +54,7 @@ export default function Login() {
           role="status"
           className="mb-4 rounded-md bg-success-soft p-3 text-sm text-ink"
         >
-          {location.state.verificationSuccess}
+          {t(location.state.verificationSuccess)}
         </p>
       )}
       <Alert>{serverError}</Alert>

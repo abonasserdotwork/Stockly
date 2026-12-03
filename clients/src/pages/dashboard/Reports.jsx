@@ -76,10 +76,10 @@ export default function Reports() {
           <div className={`space-y-6 ${isLoading ? "opacity-60 transition" : ""}`} aria-busy={isLoading}>
             <ReportSummary summary={report.summary} />
             <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-              <Suspense fallback={<div className="skeleton h-72 w-full" aria-label="Loading sales chart" />}>
+              <Suspense fallback={<div className="skeleton h-72 w-full" aria-label={t("Loading sales chart")} />}>
                 <SalesTrendChart series={report.series} />
               </Suspense>
-              <Suspense fallback={<div className="skeleton h-72 w-full" aria-label="Loading top products" />}>
+              <Suspense fallback={<div className="skeleton h-72 w-full" aria-label={t("Loading top products")} />}>
                 <TopProducts products={report.topProducts} />
               </Suspense>
             </div>

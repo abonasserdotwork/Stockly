@@ -12,13 +12,15 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
 import settingsService from "../../../services/settingsService";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 function PasswordField({ label, value, onChange, autoComplete }) {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-semibold text-ink">{label}</label>
+      <label className="block text-sm font-semibold text-ink">{t(label)}</label>
 
       <div className="relative">
         <input
@@ -33,7 +35,7 @@ function PasswordField({ label, value, onChange, autoComplete }) {
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={t(visible ? "Hide password" : "Show password")}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -44,6 +46,7 @@ function PasswordField({ label, value, onChange, autoComplete }) {
 }
 
 export default function SecuritySettings() {
+  const { t } = useLanguage();
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -109,9 +112,9 @@ export default function SecuritySettings() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-ink">Security</h2>
+        <h2 className="text-lg font-bold text-ink">{t("Security")}</h2>
         <p className="mt-1 text-sm text-muted">
-          Protect your Stockly account and manage your password.
+          {t("Protect your Stockly account and manage your password.")}
         </p>
       </div>
 
@@ -121,7 +124,7 @@ export default function SecuritySettings() {
           className="flex gap-2 rounded-lg bg-danger-soft p-3 text-sm text-ink"
         >
           <AlertCircle size={18} className="shrink-0 text-danger" />
-          {error}
+          {t(error)}
         </div>
       )}
 
@@ -131,7 +134,7 @@ export default function SecuritySettings() {
           className="flex gap-2 rounded-lg bg-success-soft p-3 text-sm text-ink"
         >
           <CheckCircle2 size={18} className="shrink-0 text-success" />
-          {success}
+          {t(success)}
         </div>
       )}
 
@@ -139,10 +142,10 @@ export default function SecuritySettings() {
         <div className="border-b border-border px-5 py-4">
           <div className="flex items-center gap-2">
             <KeyRound size={18} className="text-primary" />
-            <h3 className="font-bold text-ink">Change password</h3>
+            <h3 className="font-bold text-ink">{t("Change password")}</h3>
           </div>
           <p className="mt-1 text-xs text-muted">
-            Use a strong password that you do not use elsewhere.
+            {t("Use a strong password that you do not use elsewhere.")}
           </p>
         </div>
 
@@ -162,7 +165,7 @@ export default function SecuritySettings() {
           />
 
           <p className="text-xs text-muted">
-            Use at least 6 characters. A longer, unique password is recommended.
+            {t("Use at least 6 characters. A longer, unique password is recommended.")}
           </p>
 
           <PasswordField
@@ -174,8 +177,7 @@ export default function SecuritySettings() {
 
           <div className="flex items-start gap-2 rounded-lg bg-page p-3 text-xs leading-5 text-muted">
             <ShieldCheck size={17} className="mt-0.5 shrink-0 text-primary" />
-            Changing your password signs you out so you can sign in again with
-            your new credentials.
+            {t("Changing your password signs you out so you can sign in again with your new credentials.")}
           </div>
 
           <div className="flex justify-end border-t border-border pt-4">
@@ -191,7 +193,7 @@ export default function SecuritySettings() {
               ) : (
                 <ShieldCheck size={17} />
               )}
-              Update password
+              {t("Update password")}
             </button>
           </div>
         </form>
@@ -205,13 +207,12 @@ export default function SecuritySettings() {
             className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold text-danger transition hover:bg-danger-soft"
           >
             <LogOut size={17} />
-            Sign out
+            {t("Sign out")}
           </button>
           <div>
-            <h3 className="font-bold text-ink">Session security</h3>
+            <h3 className="font-bold text-ink">{t("Session security")}</h3>
             <p className="mt-1 text-sm leading-5 text-muted">
-              Stockly uses short-lived access tokens and a refresh-token cookie
-              to maintain your session.
+              {t("Stockly uses short-lived access tokens and a refresh-token cookie to maintain your session.")}
             </p>
           </div>
         </div>

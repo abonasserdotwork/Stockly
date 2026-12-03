@@ -8,13 +8,13 @@ const {
 } = require("../controllers/supplier.controller.js");
 const { supplierValidator } = require("../validators/supplier.validator.js");
 const { validate } = require("../middlewares/validate.middleware.js");
-const { protect } = require("../middlewares/auth.middleware.js");
+const { protect, adminOnly } = require("../middlewares/auth.middleware.js");
 
 router.use(protect);
 
 router.get("/", getSuppliers);
-router.post("/", supplierValidator, validate, createSupplier);
-router.put("/:id", supplierValidator, validate, updateSupplier);
-router.delete("/:id", deleteSupplier);
+router.post("/", supplierValidator, validate, adminOnly, createSupplier);
+router.put("/:id", supplierValidator, validate, adminOnly, updateSupplier);
+router.delete("/:id", adminOnly, deleteSupplier);
 
 module.exports = router;

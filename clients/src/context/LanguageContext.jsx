@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { LanguageContext } from "./localeContext";
+import { useEffect } from "react";
+import i18next from "i18next";
+import { I18nextProvider, initReactI18next, useTranslation } from "react-i18next";
 const STORAGE_KEY = "stockly-language";
 
 const arabicTranslations = {
@@ -15,7 +16,6 @@ const arabicTranslations = {
   "Stock": "المخزون",
   "units": "وحدات",
   "Low-stock products compared with their reorder levels": "المنتجات منخفضة المخزون مقارنةً بحدود إعادة الطلب",
-  "Reorder level": "حد إعادة الطلب",
   "Sales": "المبيعات",
   "Stock levels": "مستويات المخزون",
   "Sample data": "بيانات نموذجية",
@@ -50,7 +50,6 @@ const arabicTranslations = {
   "Current password": "كلمة المرور الحالية",
   "New password": "كلمة المرور الجديدة",
   "Use at least 6 characters. A longer, unique password is recommended.": "استخدم 6 أحرف على الأقل. يُنصح بكلمة مرور أطول وفريدة.",
-  "Confirm new password": "تأكيد كلمة المرور الجديدة",
   "Changing your password signs you out so you can sign in again with your new credentials.": "سيؤدي تغيير كلمة المرور إلى تسجيل خروجك حتى تتمكن من تسجيل الدخول مجددًا ببيانات الاعتماد الجديدة.",
   "Update password": "تحديث كلمة المرور",
   "Sign out": "تسجيل الخروج",
@@ -232,7 +231,6 @@ const arabicTranslations = {
   "Manage the people and companies that supply your products.": "إدارة الأفراد والشركات الذين يزودونك بالمنتجات.",
   "Add supplier": "إضافة مورد",
   "Search suppliers": "البحث عن الموردين",
-  "All statuses": "كل الحالات",
   "Inactive": "غير نشط",
   "Supplier": "المورد",
   "Contact": "جهة الاتصال",
@@ -301,81 +299,251 @@ const arabicTranslations = {
   "Unable to save this preference.": "تعذر حفظ هذا التفضيل.",
   "Loading preferences...": "جارٍ تحميل التفضيلات...",
   "Notification preferences": "تفضيلات الإشعارات",
+  "First Name": "الاسم الأول",
+  "Last Name": "اسم العائلة",
+  "Confirm Password": "تأكيد كلمة المرور",
+  "Enter your first name": "أدخل اسمك الأول",
+  "Enter your last name": "أدخل اسم العائلة",
+  "Confirm your password": "أدخل كلمة المرور للتأكيد",
+  "Create a new account": "إنشاء حساب جديد",
+  "Already have an account?": "لديك حساب بالفعل؟",
+  "Enter a valid email address": "أدخل عنوان بريد إلكتروني صالحًا",
+  "Password must be at least 6 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل، وأن تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا خاصًا.",
+  "Passwords do not match": "كلمتا المرور غير متطابقتين",
+  "Get a one-time code by email": "احصل على رمز لمرة واحدة عبر البريد الإلكتروني",
+  "Send or resend reset code": "إرسال رمز إعادة التعيين أو إعادة إرساله",
+  "Six-digit code": "الرمز المكوّن من ستة أرقام",
+  "Reset password": "إعادة تعيين كلمة المرور",
+  "Continue to login": "المتابعة إلى تسجيل الدخول",
+  "Remembered it?": "تذكرت كلمة المرور؟",
+  "Verify your email": "تحقق من بريدك الإلكتروني",
+  "Enter the code sent to your inbox": "أدخل الرمز المرسل إلى بريدك الوارد",
+  "Send or resend verification code": "إرسال رمز التحقق أو إعادة إرساله",
+  "Verify email": "تحقق من البريد الإلكتروني",
+  "Email verified successfully. You can now log in.": "تم التحقق من البريد الإلكتروني بنجاح. يمكنك الآن تسجيل الدخول.",
+  "A verification code was sent to {{email}}.": "تم إرسال رمز التحقق إلى {{email}}.",
+  "If this address needs verification, a code will be sent.": "إذا كان هذا العنوان بحاجة إلى التحقق، فسيتم إرسال رمز إليه.",
+  "If an account exists for this address, a reset code will be sent.": "إذا كان هناك حساب مرتبط بهذا العنوان، فسيتم إرسال رمز لإعادة التعيين.",
+  "Email delivery is not configured. Please contact the administrator.": "لم يتم إعداد إرسال البريد الإلكتروني. يرجى التواصل مع المسؤول.",
+  "Unable to send the verification email. Please try again later.": "تعذر إرسال رسالة التحقق. يرجى المحاولة لاحقًا.",
+  "Unable to send the password reset email. Please try again later.": "تعذر إرسال رسالة إعادة تعيين كلمة المرور. يرجى المحاولة لاحقًا.",
+  "Please wait before requesting another verification code.": "يرجى الانتظار قبل طلب رمز تحقق آخر.",
+  "Invalid or expired verification code.": "رمز التحقق غير صالح أو انتهت صلاحيته.",
+  "This email address is already verified.": "تم التحقق من عنوان البريد الإلكتروني هذا بالفعل.",
+  "Verification code expired. Request a new one.": "انتهت صلاحية رمز التحقق. اطلب رمزًا جديدًا.",
+  "Too many incorrect attempts. Request a new code.": "تجاوزت عدد المحاولات الخاطئة. اطلب رمزًا جديدًا.",
+  "Incorrect verification code.": "رمز التحقق غير صحيح.",
+  "Invalid or expired password reset code.": "رمز إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية.",
+  "Password reset code expired. Request a new one.": "انتهت صلاحية رمز إعادة تعيين كلمة المرور. اطلب رمزًا جديدًا.",
+  "Incorrect password reset code.": "رمز إعادة تعيين كلمة المرور غير صحيح.",
+  "Password reset successfully. You can now log in.": "تمت إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.",
+  "Invalid email or password": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "Cannot reach the server. Please check your connection and try again.": "تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "Something went wrong. Please try again.": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  "Confirm new password": "تأكيد كلمة المرور الجديدة",
+  "Page Not Found": "الصفحة غير موجودة",
+  "Search categories": "البحث عن الفئات",
+  "Delete category": "حذف الفئة",
+  "Pagination": "التنقل بين الصفحات",
+  "Peak: {{amount}}": "أعلى قيمة: {{amount}}",
+  "Close notifications": "إغلاق الإشعارات",
+  "Stock you can trust": "مخزون يمكنك الاعتماد عليه",
+  "Sales and receipts": "المبيعات والإيصالات",
+  "Categories and suppliers": "الفئات والموردون",
+  "Dashboard and reports": "لوحة التحكم والتقارير",
+  "Loading sales chart": "جارٍ تحميل مخطط المبيعات",
+  "Loading stock categories": "جارٍ تحميل فئات المخزون",
+  "Loading stock chart": "جارٍ تحميل مخطط المخزون",
+  "Inventory and sales details": "تفاصيل المخزون والمبيعات",
+  "Loading low-stock products": "جارٍ تحميل المنتجات منخفضة المخزون",
+  "Loading recent sales": "جارٍ تحميل المبيعات الأخيرة",
+  "Loading products": "جارٍ تحميل المنتجات",
+  "Your full name": "اسمك الكامل",
+  "Units sold": "الوحدات المباعة",
+  "Across completed sales": "ضمن المبيعات المكتملة",
+  "Report summary": "ملخص التقرير",
+  "Revenue and sales by day": "الإيرادات والمبيعات حسب اليوم",
+  "Top products": "أفضل المنتجات",
+  "Inventory summary": "ملخص المخزون",
+  "Stock you can manage": "مخزون يمكنك إدارته",
+  "Manage your stock": "إدارة مخزونك",
+  "Filter supplier status": "تصفية حالة المورد",
+  "Line total: {{amount}}": "إجمالي السطر: {{amount}}",
+  "Paid: {{amount}}": "المدفوع: {{amount}}",
+  "Cancel sales order": "إلغاء طلب البيع",
+  "Cancelling...": "جارٍ الإلغاء...",
+  "Close stock adjustment": "إغلاق تعديل المخزون",
+  "Adjustment": "التعديل",
+  "Quantity": "الكمية",
+  "Enter units": "أدخل الكمية",
+  "e.g. Supplier delivery or damaged goods": "مثال: توريد من المورد أو بضاعة تالفة",
+  "On hand": "الكمية المتاحة",
+  "Search products": "البحث عن المنتجات",
+  "All products are above their reorder levels": "جميع المنتجات أعلى من حدود إعادة الطلب",
+  "{{number}} item needs replenishment": "عدد العناصر التي تحتاج إلى إعادة التزويد: {{number}}",
+  "{{number}} items need replenishment": "عدد العناصر التي تحتاج إلى إعادة التزويد: {{number}}",
+  "{{name}} ({{quantity}} left)": "{{name}} (المتبقي {{quantity}})",
+  "Adjust stock for {{name}}": "تعديل مخزون {{name}}",
+  "Adjust": "تعديل",
+  "No products match these filters.": "لا توجد منتجات تطابق عوامل التصفية هذه.",
+  "All statuses": "كل الحالات",
+  "SKU": "رمز المنتج",
+  "Receipt {{invoice}}": "إيصال {{invoice}}",
+  "Product {{number}}": "المنتج {{number}}",
+  "Quantity {{number}}": "الكمية {{number}}",
+  "Remove item {{number}}": "إزالة العنصر {{number}}",
+  "Paid amount must be at least {{amount}}.": "يجب ألا يقل المبلغ المدفوع عن {{amount}}.",
+  "Cancel {{invoice}}? The sold quantities will be returned to inventory.": "هل تريد إلغاء {{invoice}}؟ ستتم إعادة الكميات المباعة إلى المخزون.",
+  "Unread notifications: {{number}}": "الإشعارات غير المقروءة: {{number}}",
+  "You're all caught up. No notifications yet.": "لا توجد إشعارات جديدة.",
+  "Mark as read": "وضع علامة مقروء",
+  "Unable to update notification.": "تعذر تحديث الإشعار.",
+  "Unable to update notifications.": "تعذر تحديث الإشعارات.",
+  "Unable to load notifications.": "تعذر تحميل الإشعارات.",
+  "Enter a whole number greater than zero.": "أدخل عددًا صحيحًا أكبر من صفر.",
+  "Add a reason for this stock movement.": "أضف سببًا لحركة المخزون هذه.",
+  "Only {{quantity}} units are available to remove.": "لا يتوفر سوى {{quantity}} وحدة للإزالة.",
+  "The resulting stock quantity is too large.": "كمية المخزون الناتجة كبيرة جدًا.",
+  "Add stock": "إضافة إلى المخزون",
+  "Remove stock": "إزالة من المخزون",
+  "Save adjustment": "حفظ التعديل",
+  "Stock, sales and suppliers, in one calm place": "المخزون والمبيعات والموردون، في مكان واحد منظم",
+  "Everything a small shop does every day, without the spreadsheet.": "كل ما يحتاجه المتجر الصغير يوميًا، دون الحاجة إلى جداول البيانات.",
+  "Adjust stock with a reason. Every change is written to a history, so you can see who changed what and when.": "عدّل المخزون مع ذكر السبب. يُسجّل كل تغيير لتعرف من غيّر ماذا ومتى.",
+  "Record a sale, print the receipt, and get stopped automatically when there isn’t enough stock.": "سجّل عملية بيع واطبع الإيصال، وسيتم منع البيع تلقائيًا عند عدم كفاية المخزون.",
+  "Create, edit, archive and restore. Search, filter and sort without leaving the page.": "أنشئ المنتجات وعدّلها وأرشفها واستعدها، وابحث وصفِّ ورتّب دون مغادرة الصفحة.",
+  "Group products and link each one to the supplier who provides it.": "جمّع المنتجات واربط كل منتج بالمورد الذي يوفّره.",
+  "See low stock, recent sales and revenue for any date range.": "تابع المخزون المنخفض والمبيعات الأخيرة والإيرادات لأي فترة زمنية.",
+  "Supplier delivery": "توريد من المورد",
+  "Damaged goods": "بضائع تالفة",
+  "Private by default: every page sits behind a sign-in.": "الخصوصية مفعّلة افتراضيًا: تتطلب جميع الصفحات تسجيل الدخول.",
+  "See what needs attention before your customers do": "اكتشف ما يحتاج إلى اهتمام قبل أن يلاحظه عملاؤك",
+  "Green, amber and red always mean the same thing, and every status has a label too.": "للألوان الأخضر والعنبري والأحمر دلالات ثابتة، ولكل حالة وصف واضح.",
+  "Low-stock warnings based on each product’s reorder level": "تنبيهات انخفاض المخزون وفقًا لحد إعادة الطلب لكل منتج",
+  "A full history of every stock movement": "سجل كامل لكل حركة مخزون",
+  "Sales are blocked when there isn’t enough stock": "يُمنع البيع عند عدم كفاية المخزون",
+  "Cancelling a sale puts the units back": "إلغاء عملية البيع يعيد الوحدات إلى المخزون",
+  "{{quantity}} on hand": "المتوفر: {{quantity}}",
+  "Sales, 30 days": "المبيعات خلال 30 يومًا",
+  "4 left": "المتبقي 4",
+  "0 left": "المتبقي 0",
+  "7 left": "المتبقي 7",
+  "Sale INV-1042 completed": "اكتملت عملية البيع INV-1042",
+  "Oat Milk 1L is running low": "أوشك حليب الشوفان 1 لتر على النفاد",
+  "Orders: {{number}}": "عدد الطلبات: {{number}}",
+  "Showing {{from}}–{{to}} of {{total}}": "عرض {{from}}–{{to}} من {{total}}",
+  "Page {{page}} of {{totalPages}}": "الصفحة {{page}} من {{totalPages}}",
+  "Loading {{label}}": "جارٍ تحميل {{label}}",
+  "Across {{number}} categories": "ضمن {{number}} فئة",
+  "{{number}} completed sales": "{{number}} عملية بيع مكتملة",
+  "Cancelled sales: {{number}}": "المبيعات الملغاة: {{number}}",
+  "Top {{count}} products by revenue. Best seller: {{name}}, {{revenue}}": "أفضل {{count}} منتجات حسب الإيرادات. الأكثر مبيعًا: {{name}}، {{revenue}}",
+  "None yet": "لا يوجد بعد",
+  "Best sellers will appear here once there are completed sales.": "ستظهر المنتجات الأكثر مبيعًا هنا بعد تسجيل مبيعات مكتملة.",
+  "Enter a category name.": "أدخل اسم الفئة.",
+  "A category with this name already exists.": "توجد فئة بهذا الاسم بالفعل.",
+  '"{{name}}" has {{count}} products. You can\'t delete this category until those products are moved or deleted.': 'تحتوي "{{name}}" على {{count}} منتج. لا يمكنك حذف هذه الفئة حتى تنقل هذه المنتجات أو تحذفها.',
+  'Delete "{{name}}"? This can\'t be undone.': 'هل تريد حذف "{{name}}"؟ لا يمكن التراجع عن هذا الإجراء.',
+  "You need a category before adding products.": "تحتاج إلى إنشاء فئة قبل إضافة المنتجات.",
+  "Create one first": "أنشئ فئة أولًا",
+  "Description (optional)": "الوصف (اختياري)",
+  "Stock on hand": "الكمية المتاحة",
+  "Initial stock": "المخزون الأولي",
+  "Reorder level": "حد إعادة الطلب",
+  "Cost (optional)": "التكلفة (اختياري)",
+  "Stock on hand can't be edited here. Use Adjust stock in Inventory so every change is recorded.": "لا يمكن تعديل المخزون المتاح هنا. استخدم تعديل المخزون في صفحة المخزون لتسجيل كل تغيير.",
+  "Archive \"{{name}}\"? It will be hidden from the product list. You can restore it any time from the Archived filter.": "هل تريد أرشفة \"{{name}}\"؟ سيُخفى من قائمة المنتجات ويمكنك استعادته لاحقًا من تصفية المؤرشف.",
+  "A supplier with this name already exists.": "يوجد مورد بهذا الاسم بالفعل.",
+  "Enter a supplier name with at least 2 characters.": "أدخل اسم مورد يتكون من حرفين على الأقل.",
+  "Enter a valid email address.": "أدخل عنوان بريد إلكتروني صالحًا.",
+  "e.g. Cairo Food Supplies": "مثال: شركة القاهرة لتوريد الأغذية",
+  "e.g. Ahmed Hassan": "مثال: أحمد حسن",
+  "e.g. sales@supplier.com": "مثال: sales@supplier.com",
+  "e.g. 12 Market Street, Cairo": "مثال: 12 شارع السوق، القاهرة",
+  "{{filtered}} of {{total}}": "{{filtered}} من {{total}}",
+  'Delete "{{name}}"? This cannot be undone.': 'هل تريد حذف "{{name}}"؟ لا يمكن التراجع عن هذا الإجراء.',
+  "{{number}} linked products will also be affected.": "سيتأثر أيضًا {{number}} من المنتجات المرتبطة.",
+  "Your name must contain at least 3 characters.": "يجب أن يتكون اسمك من 3 أحرف على الأقل.",
+  "Your profile was updated successfully.": "تم تحديث ملفك الشخصي بنجاح.",
+  "Please select a JPG, PNG, or WEBP image.": "يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.",
+  "The image must be smaller than 2 MB.": "يجب أن يكون حجم الصورة أقل من 2 ميغابايت.",
+  "Profile picture updated successfully.": "تم تحديث صورة الملف الشخصي بنجاح.",
+  "Profile picture removed successfully.": "تمت إزالة صورة الملف الشخصي بنجاح.",
+  "Loading profile...": "جارٍ تحميل الملف الشخصي...",
+  "Update your personal information and profile picture.": "حدّث معلوماتك الشخصية وصورة ملفك الشخصي.",
+  "Profile picture": "صورة الملف الشخصي",
+  "Your picture appears in the dashboard header.": "تظهر صورتك في ترويسة لوحة التحكم.",
+  "JPG, PNG or WEBP · Maximum 2 MB": "JPG أو PNG أو WEBP · الحد الأقصى 2 ميغابايت",
+  "Change picture": "تغيير الصورة",
+  "Upload picture": "تحميل صورة",
+  "Remove": "إزالة",
+  "Personal information": "المعلومات الشخصية",
+  "Keep your account information up to date.": "حافظ على تحديث معلومات حسابك.",
+  "Full name": "الاسم الكامل",
+  "Email address": "عنوان البريد الإلكتروني",
+  "Change email": "تغيير البريد الإلكتروني",
+  "Changing your email requires verification of the new address.": "يتطلب تغيير بريدك الإلكتروني التحقق من العنوان الجديد.",
+  "Back to My Profile": "العودة إلى ملفي الشخصي",
+  "Verify email address": "التحقق من عنوان البريد الإلكتروني",
+  "Securely update your Stockly account email.": "حدّث بريد حسابك في Stockly بأمان.",
+  "Your email has been verified successfully.": "تم التحقق من بريدك الإلكتروني بنجاح.",
+  "Unable to send the verification code.": "تعذر إرسال رمز التحقق.",
+  "Email verification failed.": "فشل التحقق من البريد الإلكتروني.",
+  "New email address": "عنوان البريد الإلكتروني الجديد",
+  "you@example.com": "you@example.com",
+  "Send verification code": "إرسال رمز التحقق",
+  "Enter your verification code": "أدخل رمز التحقق",
+  "Check your inbox for the six-digit code sent to": "تحقق من بريدك الوارد للعثور على الرمز المكوّن من ستة أرقام والمرسل إلى",
+  "Verify and update email": "التحقق من البريد الإلكتروني وتحديثه",
+  "Your current email remains active until the new email is successfully verified.": "سيظل بريدك الحالي فعالًا حتى يتم التحقق من البريد الجديد بنجاح.",
+  "Couldn't load products.": "تعذر تحميل المنتجات.",
+  "Couldn't load categories.": "تعذر تحميل الفئات.",
+  "Couldn't load suppliers.": "تعذر تحميل الموردين.",
+  "Couldn't load sales orders.": "تعذر تحميل طلبات البيع.",
+  "Couldn't load stock history.": "تعذر تحميل سجل المخزون.",
+  "Couldn't load dashboard data. Check your connection and try again.": "تعذر تحميل بيانات لوحة التحكم. تحقق من اتصالك وحاول مرة أخرى.",
+  "Product updated": "تم تحديث المنتج",
+  "Product added": "تمت إضافة المنتج",
+  "Product archived": "تمت أرشفة المنتج",
+  "Product restored": "تمت استعادة المنتج",
+  "Please try again.": "يرجى المحاولة مرة أخرى.",
+  "statistic": "إحصائية",
+  "Last 7 days": "آخر 7 أيام",
+  "Last 30 days": "آخر 30 يومًا",
+  "Last 90 days": "آخر 90 يومًا",
+  "From": "من",
+  "To": "إلى",
+  "Revenue": "الإيرادات",
+  "Completed sales only": "المبيعات المكتملة فقط",
+  "Completed sales": "المبيعات المكتملة",
+  "Average sale": "متوسط البيع",
+  "Revenue per completed sale": "الإيرادات لكل عملية بيع مكتملة",
+  "Showing the first {{limit}} of {{total}} active products.": "عرض أول {{limit}} من {{total}} منتجًا نشطًا.",
+  "Loading low-stock chart": "جارٍ تحميل مخطط المنتجات منخفضة المخزون",
+  "Loading top products": "جارٍ تحميل أفضل المنتجات",
+  "Profile": "الملف الشخصي",
+  "Settings sections": "أقسام الإعدادات",
+  "{{quantity}} units on hand": "المتوفر {{quantity}} وحدة",
+  "Revenue and number of sales per day from {{from}} to {{to}}: {{revenue}} from {{sales}} completed sales": "الإيرادات وعدد المبيعات يوميًا من {{from}} إلى {{to}}: {{revenue}} من {{sales}} عملية بيع مكتملة",
+  "Up and running in three steps": "ابدأ العمل في ثلاث خطوات",
+  "Add your products": "أضف منتجاتك",
+  "Create categories and suppliers, then add products with a SKU, price and starting stock.": "أنشئ الفئات والموردين، ثم أضف المنتجات مع رمز المنتج والسعر والمخزون الأولي.",
+  "Keep stock honest": "حافظ على دقة المخزون",
+  "Adjust stock with a reason. Every change lands in the movement history.": "عدّل المخزون مع ذكر السبب. يُسجّل كل تغيير في سجل الحركة.",
+  "Sell and see the result": "بع وشاهد النتائج",
+  "Record sales and watch the dashboard and reports update.": "سجّل المبيعات وشاهد لوحة التحكم والتقارير وهي تتحدث.",
+  "Know what’s on your shelves.": "اعرف ما يوجد على رفوفك.",
+  "Stockly helps small businesses track products, stock levels and sales, so you always know what to reorder.": "يساعد Stockly الشركات الصغيرة على تتبع المنتجات والمخزون والمبيعات، لتعرف دائمًا ما ينبغي إعادة طلبه.",
+  "Products and stock in one place": "المنتجات والمخزون في مكان واحد",
+  "Sales with printable receipts": "مبيعات مع إيصالات قابلة للطباعة",
+  "Reports that match your data": "تقارير دقيقة تعكس بياناتك",
+  "Ready to know what’s on your shelves?": "هل أنت مستعد لمعرفة ما يوجد على رفوفك؟",
+  "Create an account and add your first product in a few minutes.": "أنشئ حسابًا وأضف منتجك الأول خلال دقائق.",
+  "Back to home": "العودة إلى الرئيسية",
+  "The page you are looking for does not exist. Please check the URL or return to the homepage.": "الصفحة التي تبحث عنها غير موجودة. تحقق من الرابط أو عد إلى الصفحة الرئيسية.",
+  "orders_one": "{{count}} طلب",
+  "orders_other": "{{count}} طلبات",
 };
-
-const originalText = new WeakMap();
-const originalAttributes = new WeakMap();
-
-function translatePageText(root, arabic) {
-  const translate = (text) => {
-    const trimmed = text?.trim();
-    if (!trimmed) return text;
-    if (!arabic) return null;
-
-    if (arabicTranslations[trimmed]) return arabicTranslations[trimmed];
-
-    const numericSuffix = trimmed.match(/^(\d+)\s+(orders?|items?|rows?|products?|categories?|suppliers?)$/);
-    if (numericSuffix) {
-      const labels = {
-        order: "طلب",
-        orders: "طلبات",
-        item: "عنصر",
-        items: "عناصر",
-        row: "صف",
-        rows: "صفوف",
-        product: "منتج",
-        products: "منتجات",
-        category: "فئة",
-        categories: "فئات",
-        supplier: "مورد",
-        suppliers: "موردون",
-      };
-      return `${numericSuffix[1]} ${labels[numericSuffix[2]] || numericSuffix[2]}`;
-    }
-    return null;
-  };
-
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-
-  for (const node of nodes) {
-    if (!originalText.has(node)) originalText.set(node, node.textContent);
-
-    if (!arabic) {
-      node.textContent = originalText.get(node);
-      continue;
-    }
-
-    const translated = translate(originalText.get(node));
-    if (translated) node.textContent = node.textContent.replace(originalText.get(node).trim(), translated);
-  }
-
-  const elements = root.querySelectorAll
-    ? [root, ...root.querySelectorAll("*")]
-    : [root];
-
-  for (const element of elements) {
-    if (!element?.getAttribute) continue;
-    for (const attribute of ["placeholder", "title", "aria-label"]) {
-      const value = element.getAttribute(attribute);
-      if (!value) continue;
-
-      let values = originalAttributes.get(element);
-      if (!values) {
-        values = {};
-        originalAttributes.set(element, values);
-      }
-      if (!(attribute in values)) values[attribute] = value;
-
-      if (!arabic) {
-        element.setAttribute(attribute, values[attribute]);
-      } else if (arabicTranslations[values[attribute]]) {
-        element.setAttribute(attribute, arabicTranslations[values[attribute]]);
-      }
-    }
-  }
-}
 
 function getInitialLanguage() {
   try {
@@ -386,70 +554,44 @@ function getInitialLanguage() {
   }
 }
 
-export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(getInitialLanguage);
+function LanguageSync() {
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage || i18n.language;
   const isArabic = language === "ar";
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
-    document.body?.classList.toggle("arabic", isArabic);
-    translatePageText(document.body, isArabic);
-
     try {
       window.localStorage.setItem(STORAGE_KEY, language);
     } catch (error) {
       console.error("Unable to save the language preference.", error);
     }
-
-    if (!isArabic) return undefined;
-
-    let translating = false;
-    const observer = new MutationObserver((mutations) => {
-      if (translating) return;
-      translating = true;
-      for (const mutation of mutations) {
-        if (mutation.type === "childList") {
-          mutation.addedNodes.forEach((node) => {
-            if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) {
-              translatePageText(node, true);
-            }
-          });
-        } else if (mutation.type === "characterData") {
-          translatePageText(mutation.target.parentElement || document.body, true);
-        } else if (mutation.type === "attributes") {
-          translatePageText(mutation.target, true);
-        }
-      }
-      translating = false;
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["placeholder", "title", "aria-label"],
-    });
-
-    return () => observer.disconnect();
   }, [isArabic, language]);
 
-  const value = useMemo(
-    () => ({
-      language,
-      isArabic,
-      setLanguage,
-      toggleLanguage: () => setLanguage((current) => current === "ar" ? "en" : "ar"),
-      t: (text) => isArabic ? (arabicTranslations[text] || text) : text,
-    }),
-    [isArabic, language],
-  );
+  return null;
+}
 
+export function LanguageProvider({ children }) {
   return (
-    <LanguageContext.Provider value={value}>
+    <I18nextProvider i18n={i18next}>
+      <LanguageSync />
       {children}
-    </LanguageContext.Provider>
+    </I18nextProvider>
   );
 }
+
+i18next.use(initReactI18next).init({
+  resources: {
+    en: { translation: {} },
+    ar: { translation: arabicTranslations },
+  },
+  lng: getInitialLanguage(),
+  fallbackLng: "en",
+  keySeparator: false,
+  nsSeparator: false,
+  returnEmptyString: false,
+  interpolation: { escapeValue: false },
+  react: { useSuspense: false },
+});
 

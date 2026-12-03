@@ -130,7 +130,7 @@ export default function Products() {
         />
 
         {firstLoad ? (
-          <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading products">
+          <div className="space-y-3 p-4" aria-busy="true" aria-label={t("Loading products")}>
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className="skeleton h-12 w-full" />
             ))}
@@ -194,8 +194,7 @@ export default function Products() {
       {archiving && (
         <Modal title={t("Archive product")} onClose={() => setArchiving(null)}>
           <p className="text-sm leading-6 text-ink">
-            Archive "{archiving.name}"? It will be hidden from the product list. You can restore it any
-            time from the Archived filter.
+            {t('Archive "{{name}}"? It will be hidden from the product list. You can restore it any time from the Archived filter.', { name: archiving.name })}
           </p>
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="outline" onClick={() => setArchiving(null)}>{t("Cancel")}</Button>

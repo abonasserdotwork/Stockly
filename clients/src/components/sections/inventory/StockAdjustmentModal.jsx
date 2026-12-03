@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, X } from "lucide-react";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function StockAdjustmentModal({ products, initialProduct, onClose, onSave }) {
+  const { t } = useLanguage();
   const [productId, setProductId] = useState(initialProduct.id);
   const [direction, setDirection] = useState("add");
   const [amount, setAmount] = useState("");
@@ -28,7 +30,7 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
 
     const change = direction === "add" ? parsedAmount : -parsedAmount;
     if (selectedProduct.quantity + change < 0) {
-      setFormError(`Only ${selectedProduct.quantity} units are available to remove.`);
+      setFormError("Only {{quantity}} units are available to remove.");
       return;
     }
     if (!Number.isSafeInteger(selectedProduct.quantity + change)) {
@@ -68,16 +70,16 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="adjust-stock-title" className="text-lg font-semibold text-ink">Adjust stock</h2>
+            <h2 id="adjust-stock-title" className="text-lg font-semibold text-ink">{t("Adjust stock")}</h2>
             <p className="mt-1 text-sm text-muted">
-              {selectedProduct.name} · {selectedProduct.quantity} units on hand
+              {selectedProduct.name} · {t("{{quantity}} units on hand", { quantity: selectedProduct.quantity })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-2 text-muted transition hover:bg-page hover:text-ink"
-            aria-label="Close stock adjustment"
+            aria-label={t("Close stock adjustment")}
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -85,7 +87,7 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
 
         <form className="mt-6 space-y-5" onSubmit={submitAdjustment} noValidate>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-ink">Product</span>
+            <span className="mb-2 block text-sm font-semibold text-ink">{t("Product")}</span>
             <select
               value={productId}
               onChange={(event) => {
@@ -101,11 +103,11 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
           </label>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold text-ink">Adjustment</legend>
+            <legend className="mb-2 text-sm font-semibold text-ink">{t("Adjustment")}</legend>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { value: "add", label: "Add stock", icon: ArrowDownToLine },
-                { value: "remove", label: "Remove stock", icon: ArrowUpFromLine },
+                { value: "add", label: t("Add stock"), icon: ArrowDownToLine },
+                { value: "remove", label: t("Remove stock"), icon: ArrowUpFromLine },
               ].map(({ value, label, icon: Icon }) => (
                 <button
                   key={value}
@@ -129,7 +131,7 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
           </fieldset>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-ink">Quantity</span>
+            <span className="mb-2 block text-sm font-semibold text-ink">{t("Quantity")}</span>
             <input
               type="number"
               min="1"
@@ -141,13 +143,13 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
                 setAmount(event.target.value);
                 clearError();
               }}
-              placeholder="Enter units"
+              placeholder={t("Enter units")}
               className="h-11 w-full rounded-lg border border-border bg-page/50 px-3 text-sm text-ink outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/10"
             />
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-ink">Reason</span>
+            <span className="mb-2 block text-sm font-semibold text-ink">{t("Reason")}</span>
             <input
               type="text"
               value={reason}
@@ -156,12 +158,12 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
                 clearError();
               }}
               maxLength="100"
-              placeholder="e.g. Supplier delivery or damaged goods"
+              placeholder={t("e.g. Supplier delivery or damaged goods")}
               className="h-11 w-full rounded-lg border border-border bg-page/50 px-3 text-sm text-ink outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/10"
             />
           </label>
 
-          {formError && <p className="text-sm text-danger" role="alert">{formError}</p>}
+          {formError && <p className="text-sm text-danger" role="alert">{t(formError, { quantity: selectedProduct.quantity })}</p>}
 
           <div className="flex justify-end gap-3 border-t border-border pt-4">
             <button
@@ -169,14 +171,14 @@ export default function StockAdjustmentModal({ products, initialProduct, onClose
               onClick={onClose}
               className="h-11 rounded-lg border border-border px-4 text-sm font-semibold text-muted transition hover:bg-page"
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSaving ? "Saving..." : "Save adjustment"}
+              {isSaving ? t("Saving...") : t("Save adjustment")}
             </button>
           </div>
         </form>

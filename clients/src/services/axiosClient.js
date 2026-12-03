@@ -2,9 +2,15 @@ import axios from "axios";
 import { getToken, saveToken, removeToken } from "../utils/tokenStorage";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+const apiKey = import.meta.env.VITE_API_KEY;
+const apiKeyHeaders = apiKey ? { "x-api-key": apiKey } : {};
 
 // withCredentials lets the browser send the httpOnly refresh cookie
-const axiosClient = axios.create({ baseURL, withCredentials: true });
+const axiosClient = axios.create({
+  baseURL,
+  withCredentials: true,
+  headers: apiKeyHeaders,
+});
 
 axiosClient.interceptors.request.use((config) => {
   const token = getToken();
@@ -18,7 +24,10 @@ let refreshing = null;
 export function refreshAccessToken() {
   if (!refreshing) {
     refreshing = axios
-      .post(`${baseURL}/auth/refresh`, null, { withCredentials: true })
+      .post(`${baseURL}/auth/refresh`, null, {
+        withCredentials: true,
+        headers: apiKeyHeaders,
+      })
       .then((res) => {
         saveToken(res.data.accessToken);
         return res.data.accessToken;

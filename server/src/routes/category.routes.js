@@ -7,7 +7,7 @@ const { categoryValidator } = require("../validators/category.validator.js");
 const { validate } = require("../middlewares/validate.middleware.js");
 const { protect } = require("../middlewares/auth.middleware.js");
 
-router.use(protect); // contract: Categories = any logged-in user
+router.use(protect);
 
 router.get("/", getCategories);
 router.post("/", categoryValidator, validate, createCategory);

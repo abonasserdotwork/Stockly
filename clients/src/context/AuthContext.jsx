@@ -6,7 +6,6 @@ import {
   useState,
 } from "react";
 import * as authService from "../services/authService";
-import { saveToken, removeToken } from "../utils/tokenStorage";
 
 const AuthContext = createContext(null);
 
@@ -20,7 +19,6 @@ export function AuthProvider({ children }) {
       setUser(await authService.getMe());
     } catch (error) {
       if (error.response?.status === 401) {
-        removeToken();
         setUser(null);
       } else {
         setRestoreError(
@@ -49,8 +47,7 @@ export function AuthProvider({ children }) {
   }, [restoreSession]);
 
   async function login(credentials) {
-    const { accessToken, user } = await authService.login(credentials);
-    saveToken(accessToken);
+    const { user } = await authService.login(credentials);
     setUser(user);
     setRestoreError("");
   }
@@ -59,7 +56,6 @@ export function AuthProvider({ children }) {
     try {
       await authService.logout();
     } finally {
-      removeToken();
       setUser(null);
       setRestoreError("");
     }

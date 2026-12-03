@@ -1,21 +1,14 @@
 import axios from "axios";
-import { getToken, saveToken, removeToken } from "../utils/tokenStorage";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 const apiKey = import.meta.env.VITE_API_KEY;
 const apiKeyHeaders = apiKey ? { "x-api-key": apiKey } : {};
 
-// withCredentials lets the browser send the httpOnly refresh cookie
+// withCredentials lets the browser send the HttpOnly auth cookies.
 const axiosClient = axios.create({
   baseURL,
   withCredentials: true,
   headers: apiKeyHeaders,
-});
-
-axiosClient.interceptors.request.use((config) => {
-  const token = getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
 });
 
 // One refresh at a time. Without this, two parallel refreshes use the same cookie,
@@ -27,10 +20,6 @@ export function refreshAccessToken() {
       .post(`${baseURL}/auth/refresh`, null, {
         withCredentials: true,
         headers: apiKeyHeaders,
-      })
-      .then((res) => {
-        saveToken(res.data.accessToken);
-        return res.data.accessToken;
       })
       .finally(() => {
         refreshing = null;
@@ -51,12 +40,10 @@ axiosClient.interceptors.response.use(
     if (error.response?.status === 401 && original && !original._retry && !skip) {
       original._retry = true;
       try {
-        const token = await refreshAccessToken();
-        original.headers.Authorization = `Bearer ${token}`;
+        await refreshAccessToken();
         return axiosClient(original);
       } catch (refreshError) {
         if (refreshError.response?.status === 401) {
-          removeToken();
           window.dispatchEvent(new Event("auth:logout")); // AuthContext listens
         }
         return Promise.reject(refreshError);

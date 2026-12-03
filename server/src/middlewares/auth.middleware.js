@@ -2,16 +2,10 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user.model.js");
 
 const protect = async (req, res, next) => {
-    const reqHeaders = req.headers.authorization;
-
-    if (!reqHeaders || !reqHeaders.startsWith("Bearer ")) {
-        return res.status(401).json({
-            success: false,
-            message: "Authorization header missing or invalid",
-        });
-    }
-
-    const token = reqHeaders.split(" ")[1];
+    const bearerToken = req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.slice(7)
+        : null;
+    const token = req.cookies?.accessToken || bearerToken;
 
     if (!token) {
         return res.status(401).json({

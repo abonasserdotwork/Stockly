@@ -5,6 +5,33 @@ const { getMailer, hashOtp } = require("../utils/emailOtp");
 
 const OTP_LIFETIME_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const ACCESS_TOKEN_COOKIE_MAX_AGE = 15 * 60 * 1000;
+const REFRESH_TOKEN_COOKIE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const isSecureDeployment =
+    process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+const authCookieOptions = {
+    httpOnly: true,
+    secure: isSecureDeployment,
+    sameSite: isSecureDeployment ? "none" : "lax",
+};
+
+const setAuthCookies = (res, accessToken, refreshToken) => {
+    res.cookie("accessToken", accessToken, {
+        ...authCookieOptions,
+        path: "/api",
+        maxAge: ACCESS_TOKEN_COOKIE_MAX_AGE,
+    });
+    res.cookie("refreshToken", refreshToken, {
+        ...authCookieOptions,
+        path: "/api/auth",
+        maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE,
+    });
+};
+
+const clearAuthCookies = (res) => {
+    res.clearCookie("accessToken", { ...authCookieOptions, path: "/api" });
+    res.clearCookie("refreshToken", { ...authCookieOptions, path: "/api/auth" });
+};
 
 const otpMatches = (storedHash, code, purpose) => {
     const expected = Buffer.from(storedHash, "hex");
@@ -337,12 +364,7 @@ const resetPassword = async (req, res) => {
     user.refreshToken = null;
     await user.save();
 
-    res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/api/auth",
-    });
+    clearAuthCookies(res);
 
     return res.status(200).json({
         success: true,
@@ -403,16 +425,10 @@ const loginUser = async (req, res) => {
     await saveRefreshToken(refreshToken, user);
 
 
-    res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/api/auth",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-    });
+    setAuthCookies(res, token, refreshToken);
 
     return res.status(200).json({
-        success: true, message: "User logged in successfully", accessToken: token, user: {
+        success: true, message: "User logged in successfully", user: {
             id: user._id,
             name: user.name,
             email: user.email,
@@ -427,6 +443,7 @@ const refreshUser = async (req, res) => {
         const refreshToken = req.cookies?.refreshToken;
 
         if (!refreshToken) {
+            clearAuthCookies(res);
             return res.status(401).json({
                 success: false,
                 message: "Authentication failed",
@@ -441,12 +458,7 @@ const refreshUser = async (req, res) => {
                 process.env.REFRESH_TOKEN_SECRET
             );
         } catch (err) {
-            res.clearCookie("refreshToken", {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "strict",
-                path: "/api/auth",
-            });
+            clearAuthCookies(res);
 
             return res.status(401).json({
                 success: false,
@@ -465,12 +477,7 @@ const refreshUser = async (req, res) => {
         });
 
         if (!user) {
-            res.clearCookie("refreshToken", {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "strict",
-                path: "/api/auth",
-            });
+            clearAuthCookies(res);
 
             return res.status(401).json({
                 success: false,
@@ -481,12 +488,7 @@ const refreshUser = async (req, res) => {
         if (!user.isEmailVerified) {
             user.refreshToken = null;
             await user.save();
-            res.clearCookie("refreshToken", {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "strict",
-                path: "/api/auth",
-            });
+            clearAuthCookies(res);
 
             return res.status(401).json({
                 success: false,
@@ -498,18 +500,10 @@ const refreshUser = async (req, res) => {
         const newRefreshToken = user.generateRefreshToken();
         await saveRefreshToken(newRefreshToken, user);
 
-        res.cookie("refreshToken", newRefreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            path: "/api/auth",
-            maxAge: 30 * 24 * 60 * 60 * 1000,
-        });
-
+        setAuthCookies(res, accessToken, newRefreshToken);
 
         return res.status(200).json({
             success: true,
-            accessToken,
         });
     } catch (err) {
         console.error("Refresh Controller Error:", err);
@@ -524,15 +518,8 @@ const refreshUser = async (req, res) => {
 const logoutUser = async (req, res) => {
     const refreshToken = req.cookies?.refreshToken;
 
-    const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/api/auth",
-    };
-
     if (!refreshToken) {
-        res.clearCookie("refreshToken", cookieOptions);
+        clearAuthCookies(res);
 
         return res.status(200).json({
             success: true,
@@ -555,7 +542,7 @@ const logoutUser = async (req, res) => {
             await currentUser.save();
         }
 
-        res.clearCookie("refreshToken", cookieOptions);
+        clearAuthCookies(res);
 
         return res.status(200).json({
             success: true,

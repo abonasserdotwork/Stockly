@@ -1,6 +1,6 @@
 import axiosClient from "./axiosClient";
 
-// Server returns { success, accessToken, user }
+// Server returns { success, user }; auth tokens are stored in HttpOnly cookies.
 export async function login({ email, password }) {
   const { data } = await axiosClient.post("/auth/login", { email, password });
   return data;

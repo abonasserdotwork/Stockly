@@ -23,16 +23,19 @@ export const printReceipt = (order, t, locale) => {
     </tr>
   `).join("");
 
+  const language = locale === "ar-EG" ? "ar" : "en";
+  const direction = language === "ar" ? "rtl" : "ltr";
+
   printWindow.document.open("text/html", "replace");
-  printWindow.document.documentElement.lang = locale === "ar-EG" ? "ar" : "en";
-  printWindow.document.documentElement.dir = locale === "ar-EG" ? "rtl" : "ltr";
-  printWindow.document.documentElement.innerHTML = `
+  printWindow.document.write(`
+    <!doctype html>
+    <html lang="${language}" dir="${direction}">
     <head>
       <title>${escapeHtml(t("Receipt {{invoice}}", { invoice: order.invoiceNumber }))}</title>
       <style>
         * { box-sizing: border-box; }
         body { margin: 0; padding: 32px; color: #1f2a24; font-family: Arial, sans-serif; }
-        body[dir="rtl"] { font-family: Arial, "Noto Sans Arabic", sans-serif; }
+        html[dir="rtl"] body { font-family: Arial, "Noto Sans Arabic", sans-serif; }
         .receipt { max-width: 680px; margin: 0 auto; }
         .header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid #3f7d5c; padding-bottom: 18px; }
         h1 { margin: 0 0 4px; font-size: 28px; color: #1f3d2e; }
@@ -82,7 +85,8 @@ export const printReceipt = (order, t, locale) => {
         <div class="footer">${escapeHtml(t("Thank you for your purchase"))}</div>
       </main>
     </body>
-  `;
+    </html>
+  `);
   printWindow.document.close();
   printWindow.setTimeout(() => printWindow.print(), 100);
 };

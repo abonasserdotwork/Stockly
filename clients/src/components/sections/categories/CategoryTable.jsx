@@ -1,7 +1,8 @@
 import { useLanguage } from "../../../hooks/useLanguage";
-
+import {useAuth} from "../../../context/AuthContext";
 export default function CategoryTable({ categories, onEdit, onDelete }) {
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left">
@@ -10,7 +11,9 @@ export default function CategoryTable({ categories, onEdit, onDelete }) {
             <th className="px-4 py-3">{t("Name")}</th>
             <th className="hidden px-4 py-3 sm:table-cell">{t("Description")}</th>
             <th className="px-4 py-3">{t("Products")}</th>
-            <th className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>
+            {isAdmin && (
+              <th className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -33,6 +36,7 @@ export default function CategoryTable({ categories, onEdit, onDelete }) {
                   {category.products_count}
                 </span>
               </td>
+              {isAdmin && (
               <td className="whitespace-nowrap px-4 py-3 text-right">
                 <button
                   type="button"
@@ -48,7 +52,7 @@ export default function CategoryTable({ categories, onEdit, onDelete }) {
                 >
                   {t("Delete")}
                 </button>
-              </td>
+              </td>)}
             </tr>
           ))}
         </tbody>

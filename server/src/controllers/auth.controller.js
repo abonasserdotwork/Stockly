@@ -379,12 +379,12 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ email })
         .select("+password +emailVerificationLastSentAt");
     if (!user) {
-        return res.status(400).json({ success: false, message: "Invalid email or password" });
+        return res.status(200).json({ success: false, message: "Invalid email or password" });
     }
 
     const isMatch = await user.matchPassword(password);
     if (!isMatch) {
-        return res.status(400).json({ success: false, message: "Invalid email or password" });
+        return res.status(200).json({ success: false, message: "Invalid email or password" });
     }
 
     if (!user.isEmailVerified) {

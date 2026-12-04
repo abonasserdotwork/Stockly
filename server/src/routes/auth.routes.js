@@ -19,7 +19,7 @@ const {
     requestPasswordResetValidator,
     resetPasswordValidator,
 } = require("../validators/auth.validator.js");
-const { protect, adminOnly  } = require("../middlewares/auth.middleware.js");
+const { protect, optionalProtect, adminOnly } = require("../middlewares/auth.middleware.js");
 const { validate } = require("../middlewares/validate.middleware.js");
 
 
@@ -32,7 +32,7 @@ router.post("/reset-password", resetPasswordValidator, validate, resetPassword);
 router.post("/login", loginValidator, validate, loginUser);
 router.post("/refresh", refreshUser);
 router.post("/logout", logoutUser);
-router.get("/me", protect, getCurrentUser);
+router.get("/me", optionalProtect, getCurrentUser);
 router.get("/meAdmin", protect, adminOnly, getCurrentUser);
 
 

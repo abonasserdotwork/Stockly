@@ -559,9 +559,8 @@ const logoutUser = async (req, res) => {
 
 const getCurrentUser = async (req, res) => {
     if (!req.user) {
-        return res.status(401).json({
-            success: false,
-            message: "You need to log in.",
+        return res.status(200).json({
+            user: null,
         });
     }
 

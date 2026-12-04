@@ -1,11 +1,8 @@
 
 const express = require("express");
 const multer = require("multer");
-const fs = require("fs");
-const crypto = require("crypto");
 
 const { protect } = require("../middlewares/auth.middleware");
-const { avatarDirectory } = require("../utils/uploadPaths");
 
 const {
     updateProfile,
@@ -20,29 +17,8 @@ const {
 
 const router = express.Router();
 
-fs.mkdirSync(avatarDirectory, { recursive: true });
-
-const storage = multer.diskStorage({
-    destination: (_req, _file, callback) => {
-        callback(null, avatarDirectory);
-    },
-
-    filename: (_req, file, callback) => {
-        const extensions = {
-            "image/jpeg": ".jpg",
-            "image/png": ".png",
-            "image/webp": ".webp",
-        };
-
-        callback(
-            null,
-            `${crypto.randomUUID()}${extensions[file.mimetype]}`
-        );
-    },
-});
-
 const upload = multer({
-    storage,
+    storage: multer.memoryStorage(),
 
     limits: {
         fileSize: 2 * 1024 * 1024,

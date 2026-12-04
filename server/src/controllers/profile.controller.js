@@ -1,9 +1,7 @@
 
 const User = require("../models/user.model");
 const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
-const { avatarDirectory } = require("../utils/uploadPaths");
+const { removeAvatar, saveAvatar } = require("../utils/avatarStorage");
 const { getMailer } = require("../utils/emailOtp");
 
 const publicUser = (user) => ({
@@ -264,25 +262,6 @@ const verifyEmailChange = async (req, res) => {
 };
 
 // ==========================================
-// REMOVE PREVIOUS LOCAL AVATAR
-// ==========================================
-
-const removePreviousAvatar = (avatarUrl) => {
-    if (!avatarUrl || !avatarUrl.startsWith("/uploads/avatars/")) {
-        return;
-    }
-
-    const filename = path.basename(avatarUrl);
-    const filePath = path.join(avatarDirectory, filename);
-
-    fs.unlink(filePath, (error) => {
-        if (error && error.code !== "ENOENT") {
-            console.error("Avatar removal error:", error.message);
-        }
-    });
-};
-
-// ==========================================
 // UPLOAD PROFILE IMAGE
 // POST /api/profile/avatar
 // ==========================================
@@ -298,7 +277,6 @@ const uploadAvatar = async (req, res) => {
     const user = await User.findById(req.user._id);
 
     if (!user) {
-        fs.unlink(req.file.path, () => { });
         return res.status(404).json({
             success: false,
             message: "User not found.",
@@ -306,12 +284,18 @@ const uploadAvatar = async (req, res) => {
     }
 
     const previousAvatar = user.avatarUrl;
+    const newAvatar = await saveAvatar(req.file);
 
-    user.avatarUrl = `/uploads/avatars/${req.file.filename}`;
+    user.avatarUrl = newAvatar;
 
-    await user.save();
+    try {
+        await user.save();
+    } catch (error) {
+        await removeAvatar(newAvatar);
+        throw error;
+    }
 
-    removePreviousAvatar(previousAvatar);
+    await removeAvatar(previousAvatar);
 
     return res.status(200).json({
         success: true,
@@ -341,7 +325,7 @@ const deleteAvatar = async (req, res) => {
 
     await user.save();
 
-    removePreviousAvatar(previousAvatar);
+    await removeAvatar(previousAvatar);
 
     return res.status(200).json({
         success: true,

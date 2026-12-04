@@ -10,8 +10,8 @@ const { protect, adminOnly } = require("../middlewares/auth.middleware.js");
 router.use(protect);
 
 router.get("/", getCategories);
-router.post("/", categoryValidator, validate, adminOnly, createCategory);
-router.put("/:id", categoryValidator, validate, adminOnly, updateCategory);
+router.post("/", adminOnly, categoryValidator, validate, createCategory);
+router.put("/:id", adminOnly, categoryValidator, validate, updateCategory);
 router.delete("/:id", adminOnly, deleteCategory);
 
 module.exports = router;

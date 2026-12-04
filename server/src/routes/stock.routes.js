@@ -8,6 +8,5 @@ const { protect, adminOnly } = require("../middlewares/auth.middleware.js");
 router.use(protect); // contract: Stock = any logged-in user'
 
 router.get("/movements", getMovements);
-router.post("/adjust", adjustStockValidator, validate, adminOnly, adjustStock);
-
+router.post("/adjust", adminOnly, adjustStockValidator, validate, adjustStock);
 module.exports = router;

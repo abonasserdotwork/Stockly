@@ -117,7 +117,7 @@ export default function CategoryForm({
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-lg border border-primary bg-primary px-4 py-2 font-semibold text-surface transition hover:border-primary-hover hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg border border-primary bg-primary px-4 py-2 font-semibold text-white transition hover:border-primary-hover hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving
             ? t("Saving...")

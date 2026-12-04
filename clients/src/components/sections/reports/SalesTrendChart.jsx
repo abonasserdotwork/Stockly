@@ -41,11 +41,11 @@ export default function SalesTrendChart({ series }) {
                 <stop offset="95%" stopColor="#3f7d5c" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={(date) => formatShortDate(date, locale)}
-              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tick={{ fill: "var(--color-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               minTickGap={28}
@@ -53,7 +53,7 @@ export default function SalesTrendChart({ series }) {
             <YAxis
               yAxisId="revenue"
               tickFormatter={(value) => formatCompactCurrency(value, locale)}
-              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tick={{ fill: "var(--color-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               width={56}
@@ -62,7 +62,7 @@ export default function SalesTrendChart({ series }) {
               yAxisId="sales"
               orientation="right"
               allowDecimals={false}
-              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tick={{ fill: "var(--color-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               width={32}
@@ -70,7 +70,7 @@ export default function SalesTrendChart({ series }) {
             <Tooltip
               labelFormatter={(date) => formatShortDate(date, locale)}
               formatter={(value, name) => [name === "Revenue" ? formatCurrency(value, locale) : value, t(name)]}
-              contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
+              contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)", color: "var(--color-ink)", fontSize: 12 }}
             />
             <Legend formatter={(value) => t(value)} wrapperStyle={{ fontSize: 12 }} />
             <Area

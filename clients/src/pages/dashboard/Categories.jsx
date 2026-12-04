@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useCategories } from "../../hooks/useCategories";
 import { getErrorMessage } from "../../utils/getErrorMessage";
@@ -11,9 +10,11 @@ import CategoryEmptyState from "../../components/sections/categories/CategoryEmp
 import CategoryDeleteDialog from "../../components/sections/categories/CategoryDeleteDialog";
 import CategoryToast from "../../components/sections/categories/CategoryToast";
 import { useLanguage } from "../../hooks/useLanguage";
+import { useAuth } from "../../context/AuthContext"
 
 export default function Categories() {
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
   const {
     categories,
     isLoading,
@@ -47,9 +48,7 @@ export default function Categories() {
     return categories.filter(
       (category) =>
         category.name.toLowerCase().includes(normalizedQuery) ||
-        (category.description || "")
-          .toLowerCase()
-          .includes(normalizedQuery),
+        (category.description || "").toLowerCase().includes(normalizedQuery),
     );
   }, [categories, query]);
 
@@ -88,22 +87,22 @@ export default function Categories() {
     <section className="w-full p-4 text-ink sm:p-6">
       <header className="mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
-          <h1 className="mb-1 text-2xl font-bold">
-            {t("Categories")}
-          </h1>
+          <h1 className="mb-1 text-2xl font-bold">{t("Categories")}</h1>
 
           <p className="text-sm text-muted">
             {t("Group your products so they're easier to find and report on.")}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setEditing({})}
-          className="rounded-lg border border-primary bg-primary px-4 py-2.5 font-semibold text-surface transition hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
-        >
-          {t("Add category")}
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => setEditing({})}
+            className="rounded-lg border border-primary bg-primary px-4 py-2.5 font-semibold text-white transition hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+          >
+            {t("Add category")}
+          </button>
+        )}
       </header>
 
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -134,11 +133,12 @@ export default function Categories() {
           <CategoryEmptyState
             isFiltered={categories.length > 0}
             query={query}
-            onAdd={() => setEditing({})}
+            onAdd={isAdmin ? () => setEditing({}) : undefined}
           />
         ) : (
           <CategoryTable
             categories={filtered}
+            canEdit={isAdmin}
             onEdit={setEditing}
             onDelete={setDeleting}
           />

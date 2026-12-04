@@ -37,18 +37,18 @@ export function SalesChart({ trend }) {
                 <stop offset="95%" stopColor="#3f7d5c" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={dateLabel}
-              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tick={{ fill: "var(--color-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               minTickGap={28}
             />
             <YAxis
               tickFormatter={(value) => new Intl.NumberFormat(locale, { notation: "compact" }).format(value)}
-              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tick={{ fill: "var(--color-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               width={42}
@@ -57,7 +57,7 @@ export function SalesChart({ trend }) {
             <Tooltip
               labelFormatter={(date) => dateLabel(date)}
               formatter={(value) => [money(value, locale), t("Sales")]}
-              contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
+              contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)", color: "var(--color-ink)", fontSize: 12 }}
             />
             <Area
               type="monotone"
@@ -91,10 +91,10 @@ export function StockCategoryChart({ categories }) {
           layout="vertical"
           margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
         >
-          <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" horizontal={false} />
+          <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" horizontal={false} />
           <XAxis
             type="number"
-            tick={{ fill: "#5f6f65", fontSize: 11 }}
+            tick={{ fill: "var(--color-muted)", fontSize: 11 }}
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
@@ -102,14 +102,14 @@ export function StockCategoryChart({ categories }) {
           <YAxis
             type="category"
             dataKey="name"
-            tick={{ fill: "#1f2a24", fontSize: 12 }}
+            tick={{ fill: "var(--color-ink)", fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             width={100}
           />
           <Tooltip
             formatter={(value) => [`${Number(value).toLocaleString(locale)} ${t("units")}`, t("Stock")]}
-            contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
+            contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)", color: "var(--color-ink)", fontSize: 12 }}
           />
           <Bar dataKey="quantity" fill="#3f7d5c" radius={[0, 5, 5, 0]} maxBarSize={24} />
         </BarChart>
@@ -136,10 +136,10 @@ export function LowStockChart({ items }) {
           barGap={2}
           margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
         >
-          <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" horizontal={false} />
+          <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" horizontal={false} />
           <XAxis
             type="number"
-            tick={{ fill: "#5f6f65", fontSize: 11 }}
+            tick={{ fill: "var(--color-muted)", fontSize: 11 }}
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
@@ -147,7 +147,7 @@ export function LowStockChart({ items }) {
           <YAxis
             type="category"
             dataKey="name"
-            tick={{ fill: "#1f2a24", fontSize: 11 }}
+            tick={{ fill: "var(--color-ink)", fontSize: 11 }}
             tickLine={false}
             axisLine={false}
             width={120}
@@ -157,7 +157,7 @@ export function LowStockChart({ items }) {
               `${Number(value).toLocaleString(locale)} ${t("units")}`,
               name === "quantity" ? t("On hand") : t("Reorder level"),
             ]}
-            contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
+            contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)", color: "var(--color-ink)", fontSize: 12 }}
           />
           <Legend
             formatter={(value) => value === "quantity" ? t("On hand") : t("Reorder level")}

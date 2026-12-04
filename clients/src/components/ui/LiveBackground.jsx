@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTheme } from "../../context/ThemeContext";
 
 // A canvas cannot read Tailwind classes, so these are the palette hex values
 // from the design system (Forest, Sage, Sand, Amber, Lake).
@@ -25,7 +26,10 @@ const LEVELS = {
  *
  * It listens to the pointer on `window`, so page content can sit on top of it.
  */
-export default function LiveBackground({ tone = "light", subtle = false, fixed = false }) {
+
+export default function LiveBackground({ tone: toneProp = "light", subtle = false, fixed = false }) {
+  const { isDark } = useTheme();
+  const tone = isDark ? "dark" : toneProp;
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
 

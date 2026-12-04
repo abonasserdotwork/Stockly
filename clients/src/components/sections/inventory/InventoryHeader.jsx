@@ -17,14 +17,16 @@ export default function InventoryHeader({ onAdjustStock }) {
             {t("Keep your stock in check. Review availability, catch low-stock items, and log every adjustment.")}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onAdjustStock}
-          className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-lg bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
-        >
-          <Plus size={17} aria-hidden="true" />
-          {t("Adjust stock")}
-        </button>
+        {onAdjustStock && (
+          <button
+            type="button"
+            onClick={onAdjustStock}
+            className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-lg bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
+          >
+            <Plus size={17} aria-hidden="true" />
+            {t("Adjust stock")}
+          </button>
+        )}
       </header>
     </>
   );

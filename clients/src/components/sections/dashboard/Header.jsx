@@ -1,9 +1,10 @@
-import { Plus } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import NotificationCenter from "./NotificationCenter";
 import LanguageToggle from "../../ui/LanguageToggle";
+import ThemeToggle from "../../ui/ThemeToggle";
 import { useLanguage } from "../../../hooks/useLanguage";
 
 const API_ORIGIN = (
@@ -27,16 +28,33 @@ function getInitials(name = "") {
   );
 }
 
-export default function Header() {
+export default function Header({ sidebarCollapsed = false, onToggleSidebar }) {
   const { user, role } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const avatarUrl = getAvatarUrl(user?.avatarUrl);
+  const toggleLabel = t(sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar");
 
   return (
-    <header className="flex h-16 min-w-0 items-center justify-end gap-3 border-b border-border bg-surface px-3 sm:px-5">
-      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+    <header className="flex h-16 min-w-0 items-center justify-between gap-3 border-b border-border bg-surface px-3 sm:px-5">
+      <button
+        type="button"
+        onClick={onToggleSidebar}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        aria-expanded={!sidebarCollapsed}
+        aria-controls="dashboard-sidebar"
+        className="hidden h-10 w-10 items-center justify-center rounded-lg text-muted transition hover:bg-page hover:text-ink md:inline-flex"
+      >
+        {sidebarCollapsed ? (
+          <PanelLeftOpen size={19} strokeWidth={1.8} />
+        ) : (
+          <PanelLeftClose size={19} strokeWidth={1.8} />
+        )}
+      </button>
+
+      <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
         <NotificationCenter />
 
         <button
@@ -76,6 +94,7 @@ export default function Header() {
             </p>
           </div>
         </button>
+        <ThemeToggle />
         <LanguageToggle />
       </div>
     </header>

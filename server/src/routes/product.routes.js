@@ -10,9 +10,9 @@ const { protect , adminOnly} = require("../middlewares/auth.middleware.js");
 router.use(protect); // contract: Products = any logged-in user
 
 router.get("/", getProducts);
-router.post("/", createProductValidator, validate, adminOnly, createProduct);
+router.post("/", adminOnly, createProductValidator, validate, createProduct);
 router.get("/:id", getProduct);
-router.put("/:id", updateProductValidator, validate, adminOnly, updateProduct);
+router.put("/:id", adminOnly, updateProductValidator, validate, updateProduct);
 router.patch("/:id/archive", adminOnly, archiveProduct);
 router.patch("/:id/restore", adminOnly, restoreProduct);
 

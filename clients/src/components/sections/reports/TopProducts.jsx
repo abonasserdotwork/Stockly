@@ -37,11 +37,11 @@ export default function TopProducts({ products }) {
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={products} layout="vertical" margin={{ top: 4, right: 52, left: 4, bottom: 4 }}>
-            <CartesianGrid stroke="#dde5da" strokeDasharray="3 3" horizontal={false} />
+            <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" horizontal={false} />
             <XAxis
               type="number"
               tickFormatter={(value) => formatCompactCurrency(value, locale)}
-              tick={{ fill: "#5f6f65", fontSize: 11 }}
+              tick={{ fill: "var(--color-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
             />
@@ -49,7 +49,7 @@ export default function TopProducts({ products }) {
               type="category"
               dataKey="name"
               tickFormatter={shorten}
-              tick={{ fill: "#1f2a24", fontSize: 12 }}
+              tick={{ fill: "var(--color-ink)", fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               width={110}
@@ -60,14 +60,14 @@ export default function TopProducts({ products }) {
                 return item ? `${name} (${item.sku}) · ${item.units.toLocaleString(locale)} ${t("units")}` : name;
               }}
               formatter={(value) => [formatCurrency(value, locale), t("Revenue")]}
-              contentStyle={{ borderRadius: 8, borderColor: "#dde5da", fontSize: 12 }}
+              contentStyle={{ borderRadius: 8, borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)", color: "var(--color-ink)", fontSize: 12 }}
             />
             <Bar dataKey="revenue" fill="#3f7d5c" radius={[0, 5, 5, 0]} maxBarSize={24}>
               <LabelList
                 dataKey="revenue"
                 position="right"
                 formatter={(value) => formatCompactCurrency(value, locale)}
-                style={{ fill: "#1f2a24", fontSize: 11, fontWeight: 600 }}
+                style={{ fill: "var(--color-ink)", fontSize: 11, fontWeight: 600 }}
               />
             </Bar>
           </BarChart>

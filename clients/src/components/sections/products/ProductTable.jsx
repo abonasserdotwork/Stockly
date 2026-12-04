@@ -22,7 +22,7 @@ export default function ProductTable({ products, onEdit, onArchive, onRestore })
             <th scope="col" className="px-4 py-3 text-right">{t("Price")}</th>
             <th scope="col" className="px-4 py-3 text-right">{t("On hand")}</th>
             <th scope="col" className="px-4 py-3">{t("Status")}</th>
-            <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>
+            {canEdit && <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -47,7 +47,7 @@ export default function ProductTable({ products, onEdit, onArchive, onRestore })
                     <Badge tone={stock.tone} icon={stock.icon} label={t(stock.label)} />
                   )}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right">
+                {canEdit && (<td className="whitespace-nowrap px-4 py-3 text-right">
                   <button
                     type="button"
                     onClick={() => onEdit(product)}
@@ -75,7 +75,7 @@ export default function ProductTable({ products, onEdit, onArchive, onRestore })
                       {t("Archive")}
                     </button>
                   )}
-                </td>
+                </td>)}
               </tr>
             );
           })}

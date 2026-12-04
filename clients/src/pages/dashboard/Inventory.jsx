@@ -10,6 +10,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
 import { useProducts } from "../../hooks/useProducts";
 import { useStockMovements } from "../../hooks/useStockMovements";
+import { useAuth } from "../../context/AuthContext";
 import { stockService } from "../../services/stockService";
 import { getStockStatus } from "../../utils/stockStatus";
 import { useLanguage } from "../../hooks/useLanguage";
@@ -20,6 +21,7 @@ const MOVEMENTS_PAGE_SIZE = 10;
 
 function Inventory() {
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
   const {
     products: fetchedProducts,
     pagination,
@@ -101,7 +103,7 @@ function Inventory() {
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <InventoryHeader
-        onAdjustStock={() => products[0] && openAdjustment(products[0])}
+        onAdjustStock={isAdmin ? () => products[0] && openAdjustment(products[0]) : undefined}
       />
 
       {notice && (
@@ -155,7 +157,7 @@ function Inventory() {
             onCategoryChange={setCategoryFilter}
             stockFilter={stockFilter}
             onStockFilterChange={setStockFilter}
-            onAdjustStock={openAdjustment}
+            onAdjustStock={isAdmin ? openAdjustment : undefined}
           />
         </>
       )}

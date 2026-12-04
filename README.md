@@ -163,6 +163,20 @@ npm run destroy:seeded-users --prefix server
 The cleanup matches the seeder's UUID-based `user-...@example.com` addresses
 and also refuses to run when `NODE_ENV=production`.
 
+### Seed a development admin
+
+From the repository root, create a verified admin account:
+
+```bash
+npm run seed:admin --prefix server
+```
+
+The seeder uses `admin@example.com` by default; set `SEED_ADMIN_EMAIL` in
+`server/.env` to choose another email. It generates a strong random password
+and prints it once when creating the account. If that admin already exists,
+the seeder leaves it unchanged and does not print or reset its password. It
+refuses to run when `NODE_ENV=production`.
+
 ---
 
 ## Environment Variables

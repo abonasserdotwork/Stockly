@@ -4,6 +4,7 @@ import { useProducts } from "../../hooks/useProducts";
 import { useCategories } from "../../hooks/useCategories";
 import { useSuppliers } from "../../hooks/useSuppliers";
 import { useDebounce } from "../../hooks/useDebounce";
+import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 import { useLanguage } from "../../hooks/useLanguage";
 
@@ -34,12 +35,19 @@ export default function Products() {
   const [editing, setEditing] = useState(null); // {} = new product
   const [archiving, setArchiving] = useState(null);
   const [message, setMessage] = useState("");
-
+  const { isAdmin } = useAuth();
   const debouncedSearch = useDebounce(search);
 
   const {
-    products, pagination, isLoading, error, refresh,
-    createProduct, updateProduct, archiveProduct, restoreProduct,
+    products,
+    pagination,
+    isLoading,
+    error,
+    refresh,
+    createProduct,
+    updateProduct,
+    archiveProduct,
+    restoreProduct,
   } = useProducts({
     search: debouncedSearch.trim() || undefined,
     category: category || undefined,
@@ -62,7 +70,9 @@ export default function Products() {
     setPage(1);
   };
 
-  const filtersActive = Boolean(search.trim() || category || stock || status !== "active");
+  const filtersActive = Boolean(
+    search.trim() || category || stock || status !== "active",
+  );
 
   const clearFilters = () => {
     setSearch("");
@@ -114,23 +124,36 @@ export default function Products() {
       <header className="mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
           <h1 className="mb-1 text-2xl font-bold">{t("Products")}</h1>
-          <p className="text-sm text-muted">{t("Everything you sell, with price and stock at a glance.")}</p>
+          <p className="text-sm text-muted">
+            {t("Everything you sell, with price and stock at a glance.")}
+          </p>
         </div>
-        <Button onClick={() => setEditing({})}>{t("Add product")}</Button>
+        {isAdmin && (
+          <Button onClick={() => setEditing({})}>{t("Add product")}</Button>
+        )}
       </header>
 
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
         <ProductToolbar
-          search={search} onSearchChange={withPageReset(setSearch)}
-          category={category} onCategoryChange={withPageReset(setCategory)}
-          status={status} onStatusChange={withPageReset(setStatus)}
-          stock={stock} onStockChange={withPageReset(setStock)}
-          sort={sort} onSortChange={withPageReset(setSort)}
+          search={search}
+          onSearchChange={withPageReset(setSearch)}
+          category={category}
+          onCategoryChange={withPageReset(setCategory)}
+          status={status}
+          onStatusChange={withPageReset(setStatus)}
+          stock={stock}
+          onStockChange={withPageReset(setStock)}
+          sort={sort}
+          onSortChange={withPageReset(setSort)}
           categories={categories}
         />
 
         {firstLoad ? (
-          <div className="space-y-3 p-4" aria-busy="true" aria-label={t("Loading products")}>
+          <div
+            className="space-y-3 p-4"
+            aria-busy="true"
+            aria-label={t("Loading products")}
+          >
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className="skeleton h-12 w-full" />
             ))}
@@ -146,21 +169,35 @@ export default function Products() {
                 icon={Package}
                 title={t("No products match these filters")}
                 message={t("Try a different search or clear the filters.")}
-                action={<Button variant="outline" onClick={clearFilters}>{t("Clear filters")}</Button>}
+                action={
+                  <Button variant="outline" onClick={clearFilters}>
+                    {t("Clear filters")}
+                  </Button>
+                }
               />
             ) : (
               <EmptyState
                 icon={Package}
                 title={t("No products yet")}
                 message={t("Add your first product to start tracking stock.")}
-                action={<Button onClick={() => setEditing({})}>{t("Add product")}</Button>}
+                action={
+                  isAdmin ? (
+                    <Button onClick={() => setEditing({})}>
+                      {t("Add product")}
+                    </Button>
+                  ) : undefined
+                }
               />
             )}
           </div>
         ) : (
-          <div className={isLoading ? "opacity-60 transition" : "transition"} aria-busy={isLoading}>
+          <div
+            className={isLoading ? "opacity-60 transition" : "transition"}
+            aria-busy={isLoading}
+          >
             <ProductTable
               products={products}
+              canEdit={isAdmin}
               onEdit={setEditing}
               onArchive={setArchiving}
               onRestore={handleRestore}
@@ -180,7 +217,11 @@ export default function Products() {
       </div>
 
       {editing && (
-        <Modal title={t(editing.id ? "Edit product" : "Add product")} size="lg" onClose={() => setEditing(null)}>
+        <Modal
+          title={t(editing.id ? "Edit product" : "Add product")}
+          size="lg"
+          onClose={() => setEditing(null)}
+        >
           <ProductForm
             product={editing}
             categories={categories}
@@ -194,14 +235,19 @@ export default function Products() {
       {archiving && (
         <Modal title={t("Archive product")} onClose={() => setArchiving(null)}>
           <p className="text-sm leading-6 text-ink">
-            {t('Archive "{{name}}"? It will be hidden from the product list. You can restore it any time from the Archived filter.', { name: archiving.name })}
+            {t(
+              'Archive "{{name}}"? It will be hidden from the product list. You can restore it any time from the Archived filter.',
+              { name: archiving.name },
+            )}
           </p>
           <div className="mt-6 flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setArchiving(null)}>{t("Cancel")}</Button>
+            <Button variant="outline" onClick={() => setArchiving(null)}>
+              {t("Cancel")}
+            </Button>
             <button
               type="button"
               onClick={handleArchive}
-              className="h-11 rounded-md border border-danger bg-danger px-4 text-sm font-semibold text-surface transition hover:bg-danger/90"
+              className="h-11 rounded-md border border-danger bg-danger px-4 text-sm font-semibold text-white transition hover:bg-danger/90"
             >
               {t("Archive product")}
             </button>

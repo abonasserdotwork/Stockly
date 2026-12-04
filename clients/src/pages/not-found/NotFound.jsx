@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Compass } from "lucide-react";
-import CatBike from "../../components/ui/CatBike";
+import RealisticCatBike from "../../components/ui/RealisticCatBike";
 import "./CatBike.css";
 import notFoundImage from "/assets/images/Not-Found.jpeg";
 import { useLanguage } from "../../hooks/useLanguage";
@@ -54,17 +54,12 @@ export default function NotFound() {
       {/* Animated cat and bicycle — one unified rider */}
       <div className="cat-bike-track" aria-hidden="true">
         <div className="cat-bike-rider">
-          <img
-            src="/assets/images/cat-bike-realistic.png"
-            alt=""
-            draggable="false"
-          />
+          <div className="cat-bike-bob">
+            <RealisticCatBike />
+          </div>
         </div>
-
         <div className="cat-bike-ground" />
       </div>
-
-      <div className="absolute bottom-5 left-0 h-px w-full bg-accent-warm/40" />
     </main>
   );
 }

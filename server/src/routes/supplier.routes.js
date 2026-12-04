@@ -13,8 +13,7 @@ const { protect, adminOnly } = require("../middlewares/auth.middleware.js");
 router.use(protect);
 
 router.get("/", getSuppliers);
-router.post("/", supplierValidator, validate, adminOnly, createSupplier);
-router.put("/:id", supplierValidator, validate, adminOnly, updateSupplier);
+router.post("/", adminOnly, supplierValidator, validate, createSupplier);
+router.put("/:id", adminOnly, supplierValidator, validate, updateSupplier);
 router.delete("/:id", adminOnly, deleteSupplier);
-
 module.exports = router;

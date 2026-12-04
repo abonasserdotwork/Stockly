@@ -217,3 +217,42 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== Dark theme ===== */
+html.dark {
+  color-scheme: dark;
+  --color-page: #0f1713;
+  --color-surface: #17221c;
+  --color-border: #2a382e;
+  --color-ink: #e8efe9;
+  --color-muted: #9fb0a5;
+  --color-sidebar: #0a110d;
+  --color-accent-warm: #2b2a20;
+  --color-success-soft: color-mix(in srgb, var(--color-success) 24%, var(--color-surface));
+  --color-warning-soft: color-mix(in srgb, var(--color-warning) 26%, var(--color-surface));
+  --color-danger-soft: color-mix(in srgb, var(--color-danger) 26%, var(--color-surface));
+  --color-info-soft: color-mix(in srgb, var(--color-info) 24%, var(--color-surface));
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Small text colors that must be lighter on dark surfaces (AA) */
+html.dark .text-primary { color: #7cc59d; }
+html.dark .hover\:text-primary-hover:hover { color: #a6dbbd; }
+html.dark .text-success { color: #74c795; }
+html.dark .text-danger { color: #e8897c; }
+html.dark ::selection { background-color: var(--color-primary); color: #fff; }
+
+@layer base {
+  html.dark a { color: #7cc59d; }
+  html.dark a:hover { color: #a6dbbd; }
+}
+
+/* Smooth cross-fade, applied for 400 ms only when the toggle is clicked */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+    fill 0.3s ease, stroke 0.3s ease !important;
+}

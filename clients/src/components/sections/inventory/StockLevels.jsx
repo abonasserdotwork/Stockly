@@ -109,7 +109,7 @@ export default function StockLevels({
               <th scope="col" className="px-4 py-3.5 text-right font-semibold">{t("On hand")}</th>
               <th scope="col" className="px-4 py-3.5 text-right font-semibold">{t("Reorder at")}</th>
               <th scope="col" className="px-4 py-3.5 font-semibold">{t("Status")}</th>
-              <th scope="col" className="px-6 py-3.5 text-right font-semibold">{t("Action")}</th>
+              {onAdjustStock && <th scope="col" className="px-6 py-3.5 text-right font-semibold">{t("Action")}</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -123,21 +123,23 @@ export default function StockLevels({
                 <td className="px-4 py-4 text-right font-semibold text-ink">{product.quantity}</td>
                 <td className="px-4 py-4 text-right text-muted">{product.reorderLevel}</td>
                 <td className="px-4 py-4"><StockStatus product={product} /></td>
-                <td className="px-6 py-4 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onAdjustStock(product)}
-                    className="rounded-md px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
-                    aria-label={t("Adjust stock for {{name}}", { name: product.name })}
-                  >
-                    {t("Adjust")}
-                  </button>
-                </td>
+                {onAdjustStock && (
+                  <td className="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => onAdjustStock(product)}
+                      className="rounded-md px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
+                      aria-label={t("Adjust stock for {{name}}", { name: product.name })}
+                    >
+                      {t("Adjust")}
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
             {filteredProducts.length === 0 && (
               <tr>
-                <td colSpan="6" className="px-4 py-10 text-center text-sm text-muted">
+                <td colSpan={onAdjustStock ? 6 : 5} className="px-4 py-10 text-center text-sm text-muted">
                   {t("No products match these filters.")}
                 </td>
               </tr>

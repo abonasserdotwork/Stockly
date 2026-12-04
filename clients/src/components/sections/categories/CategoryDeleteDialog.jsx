@@ -54,7 +54,7 @@ export default function CategoryDeleteDialog({
             <button
               type="button"
               onClick={onConfirm}
-              className="rounded-lg border border-danger bg-danger px-4 py-2 font-semibold text-surface transition hover:bg-danger/90"
+              className="rounded-lg border border-danger bg-danger px-4 py-2 font-semibold text-white transition hover:bg-danger/90"
             >
               {t("Delete category")}
             </button>

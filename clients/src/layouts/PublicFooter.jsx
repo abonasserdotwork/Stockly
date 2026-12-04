@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import logo from "/assets/logo-full.svg";
 import { useLanguage } from "../hooks/useLanguage";
+import Logo from "../components/ui/Logo";
 
 const YEAR = new Date().getFullYear();
 
@@ -11,7 +11,7 @@ export default function PublicFooter() {
     <footer className="border-t border-border bg-surface/80 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
         <div className="flex flex-col items-center gap-2 sm:items-start">
-          <img src={logo} alt="Stockly" className="h-7 w-auto" />
+          <Logo className="h-7 w-auto" />
           <p className="text-sm text-muted">{t("Inventory management for small businesses.")}</p>
         </div>
         <nav aria-label={t("Footer")} className="flex items-center gap-5 text-sm font-semibold">

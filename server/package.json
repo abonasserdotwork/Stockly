@@ -10,6 +10,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon ./src/app.js",
     "seed:users": "node ./src/seeders/userSeeder.js",
+    "seed:admin": "node ./src/seeders/adminSeeder.js",
     "destroy:seeded-users": "node ./src/seeders/destroySeededUsers.js"
   },
   "dependencies": {

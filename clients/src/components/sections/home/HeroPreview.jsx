@@ -84,7 +84,7 @@ export default function HeroPreview() {
               <span
                 key={index}
                 className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                  index === 0 ? "bg-primary text-white" : "text-page/70"
+                  index === 0 ? "bg-primary text-white" : "text-white/70"
                 }`}
               >
                 <Icon size={16} />

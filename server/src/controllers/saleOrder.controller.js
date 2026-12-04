@@ -106,7 +106,10 @@ const createSaleOrder = async (req, res) => {
       });
     }
     await SaleOrder.deleteOne({ _id: order._id });
-    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    if (err.status) {
+      const statusCode = err.status === 400 ? 200 : err.status;
+      return res.status(statusCode).json({ success: false, message: err.message });
+    }
     throw err;
   }
 
@@ -152,7 +155,7 @@ const getSaleOrders = async (req, res) => {
 
 const cancelSaleOrder = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ success: false, message: "Invalid sale order id" });
+    return res.status(200).json({ success: false, message: "Invalid sale order id" });
   }
   const order = await SaleOrder.findById(req.params.id);
   if (!order) return res.status(404).json({ success: false, message: "Sale order not found" });

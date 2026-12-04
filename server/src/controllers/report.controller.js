@@ -13,10 +13,10 @@ const getSalesReport = async (req, res) => {
   const days = Math.round((Date.parse(to) - Date.parse(from)) / DAY) + 1;
 
   if (days < 1) {
-    return res.status(400).json({ success: false, message: "Start date must be on or before the end date." });
+    return res.status(200).json({ success: false, message: "Start date must be on or before the end date." });
   }
   if (days > MAX_DAYS) {
-    return res.status(400).json({ success: false, message: `Choose a range of ${MAX_DAYS} days or less.` });
+    return res.status(200).json({ success: false, message: `Choose a range of ${MAX_DAYS} days or less.` });
   }
 
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);

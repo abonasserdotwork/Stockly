@@ -6,7 +6,7 @@ const validate = (req, res, next) => {
 
   const errors = result.array().map((e) => ({ field: e.path, message: e.msg }));
   // "message" is the first error, so the frontend's getErrorMessage works unchanged
-  return res.status(400).json({ success: false, message: errors[0].message, errors });
+  return res.status(200).json({ success: false, message: errors[0].message, errors });
 };
 
 module.exports = { validate };

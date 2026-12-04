@@ -21,7 +21,7 @@ const getNotifications = async (req, res) => {
 
 const markNotificationRead = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({
+    return res.status(200).json({
       success: false,
       message: "Invalid notification ID.",
     });

@@ -34,7 +34,15 @@ const NO_RETRY = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logou
 
 // If a request fails with 401, refresh the token once and repeat the request
 axiosClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.success === false) {
+      const error = new Error(response.data.message || "Request failed.");
+      error.response = response;
+      return Promise.reject(error);
+    }
+
+    return response;
+  },
   async (error) => {
     const original = error.config;
     const skip = NO_RETRY.some((p) => original?.url?.startsWith(p));

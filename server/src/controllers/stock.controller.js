@@ -18,7 +18,10 @@ const adjustStock = async (req, res) => {
     await movement.populate("product", "name sku");
     return res.status(201).json({ success: true, message: "Stock updated", data: { product, movement } });
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    if (err.status) {
+      const statusCode = err.status === 400 ? 200 : err.status;
+      return res.status(statusCode).json({ success: false, message: err.message });
+    }
     throw err;
   }
 };

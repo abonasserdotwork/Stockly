@@ -23,7 +23,7 @@ const sendDuplicate = (res) =>
 
 const checkId = (req, res) => {
   if (mongoose.isValidObjectId(req.params.id)) return true;
-  res.status(400).json({ success: false, message: "Invalid category id" });
+  res.status(200).json({ success: false, message: "Invalid category id" });
   return false;
 };
 

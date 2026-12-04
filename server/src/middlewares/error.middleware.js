@@ -25,8 +25,9 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
-    res.status(statusCode);
+    res.status(statusCode === 400 ? 200 : statusCode);
     res.json({
+        success: false,
         message: isProduction
             ? "Something went wrong. Please try again later."
             : err.message,

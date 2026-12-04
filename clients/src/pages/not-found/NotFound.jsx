@@ -32,7 +32,7 @@ export default function NotFound() {
           <Compass size={20} strokeWidth={1.8} aria-hidden="true" />
         </div>
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.32em] text-[#d7c9a8]">
-          Stockly · Lost in the woods
+          {t("Stockly · Lost in the woods")}
         </p>
         <h1 className="text-4xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-5xl">
           {t("404 - Page Not Found")}

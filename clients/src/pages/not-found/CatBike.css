@@ -1,6 +1,7 @@
 .cat-bike-track {
   position: relative;
   width: 100%;
+  direction: ltr;
   margin-top: 2rem;
   padding-bottom: 6px;
   overflow-x: clip;      /* clip sideways only, so the cat's head is never cut */

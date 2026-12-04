@@ -30,6 +30,7 @@ Stockly helps small and medium businesses track products, manage stock levels, r
 - Register with email OTP verification; unverified accounts cannot log in
 - Reset passwords using an emailed OTP
 - Login and logout with JWT
+- API requests are rate-limited; login and OTP endpoints have stricter temporary limits
 - Password hashing with bcrypt
 - Protected routes and admin-only areas
 
@@ -200,6 +201,8 @@ NODE_ENV=development
 ```
 
 Configure SMTP to deliver registration verification and password reset codes. `EMAIL_VERIFICATION_SECRET` should be a long, random server-only secret; if omitted, the server uses `ACCESS_TOKEN_SECRET` to hash OTP codes. If frontend configuration is added later, keep it in `clients/.env` and expose only non-secret values prefixed with `VITE_`; Vite embeds these values in browser assets.
+
+The API limits each IP to 300 requests per 15 minutes; login and OTP verification allow 10 attempts per 15 minutes, while OTP-sending endpoints allow 5 requests per hour. Excess requests receive HTTP 429 until the applicable window expires. The backend trusts one reverse-proxy hop to determine client IPs; adjust `app.set("trust proxy", 1)` in `server/src/app.js` if your hosting topology differs. These application-level limits help with abusive request patterns but do not replace CDN/WAF protection against volumetric DDoS attacks. The default limiter store is in-memory and is not shared across multiple server instances.
 
 For the Vercel frontend project, set **Root Directory** to `clients`; [`clients/vercel.json`](./clients/vercel.json) proxies `/api/*` requests to the backend project and rewrites other browser routes to the app entry point. Production API requests use this same-origin proxy so authentication cookies are not blocked as third-party cookies; local development can still use `VITE_API_BASE_URL` or the default `http://localhost:5000/api`. Set `UPLOADS_DIR=./uploads` in `server/.env` for local development. On Vercel, add backend settings (including `MONGO_URI`, auth secrets, `CLIENT_URL`, and any SMTP settings) under **Project Settings → Environment Variables**; Vercel does not read the repository's `.env` at runtime. Set `CLIENT_URL` to the frontend's deployed origin (for example, `https://stockly-xi-seven.vercel.app`), without a trailing slash, and redeploy the backend after changing it. The server trims whitespace and trailing slashes, but the origin must still match the browser's frontend origin. Set `UPLOADS_DIR=/tmp/stocky-uploads` there as well for legacy/local files; Vercel's temporary filesystem is not persistent. To keep profile pictures available, connect a **public Vercel Blob store** to the backend project. The server uploads avatars to the `avatars/` path and saves their Blob URLs; Vercel supplies `BLOB_STORE_ID` and OIDC credentials at runtime, or configure `BLOB_READ_WRITE_TOKEN`. Local development continues to save avatars under `UPLOADS_DIR`. Existing profiles pointing to temporary `/uploads/avatars/` files need to upload their picture again because those files are not migrated automatically.
 

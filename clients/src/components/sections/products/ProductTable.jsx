@@ -3,6 +3,7 @@ import Badge from "../../ui/Badge";
 import { formatCurrency } from "../../../utils/formatters";
 import { getStockStatus } from "../../../utils/stockStatus";
 import { useLanguage } from "../../../hooks/useLanguage";
+import {useAuth} from "../../../context/AuthContext";
 
 const STOCK = {
   in: { tone: "success", label: "In stock", icon: CircleCheck },
@@ -12,6 +13,7 @@ const STOCK = {
 
 export default function ProductTable({ products, onEdit, onArchive, onRestore }) {
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse text-left">
@@ -22,7 +24,7 @@ export default function ProductTable({ products, onEdit, onArchive, onRestore })
             <th scope="col" className="px-4 py-3 text-right">{t("Price")}</th>
             <th scope="col" className="px-4 py-3 text-right">{t("On hand")}</th>
             <th scope="col" className="px-4 py-3">{t("Status")}</th>
-            {canEdit && <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>}
+            {isAdmin && <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">{t("Actions")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -47,7 +49,7 @@ export default function ProductTable({ products, onEdit, onArchive, onRestore })
                     <Badge tone={stock.tone} icon={stock.icon} label={t(stock.label)} />
                   )}
                 </td>
-                {canEdit && (<td className="whitespace-nowrap px-4 py-3 text-right">
+                {isAdmin && (<td className="whitespace-nowrap px-4 py-3 text-right">
                   <button
                     type="button"
                     onClick={() => onEdit(product)}

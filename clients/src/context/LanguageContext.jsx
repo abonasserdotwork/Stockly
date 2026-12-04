@@ -14,6 +14,7 @@ const arabicTranslations = {
   Footer: "التذييل",
   "Loading...": "جارٍ التحميل...",
   "404 - Page Not Found": "404 - الصفحة غير موجودة",
+  "Stockly · Lost in the woods": "Stockly · تائه في الغابة",
   "Daily sales": "المبيعات اليومية",
   "Peak:": "أعلى قيمة:",
   "Completed sales chart for the last 30 days":

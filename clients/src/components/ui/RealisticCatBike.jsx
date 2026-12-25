@@ -1,144 +1,104 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef } from "react";
+import "./RealisticCatBike.css";
 
-const SRC = "/assets/images/cat-bike-realistic.png";
+// Two layers cut from cat-bike-realistic.png:
+// the cat + frame with the wheels removed, and one complete wheel (400x400, centred).
+const BODY = "/assets/images/cat-bike-body.webp";
+const WHEEL = "/assets/images/cat-bike-wheel.webp";
 
-// Measured on the 404 screenshot (screen px). REF = the bike's box on that screenshot.
-const REF = { left: 783, bottom: 966, width: 540 };
+// Everything below is in the pixels of the 1536x1024 artwork
+const W = 1536;
+const H = 1024;
+const WHEEL_HALF = 200; // half the wheel image
+const TYRE_RADIUS = 198; // tyre radius inside the wheel image
+// The bike is drawn slightly from the side, so each wheel is a slim ellipse (rx, ry)
 const WHEELS = [
-  { id: "rear", x: 889, y: 864, r: 84 },
-  { id: "front", x: 1229, y: 870, r: 83 },
+  { id: "rear", cx: 483, cy: 787.5, rx: 197, ry: 199.5 },
+  { id: "front", cx: 1156, cy: 799, rx: 185.5, ry: 189 },
 ];
-const TAIL = {
-  pivot: [948, 688],
-  poly: [[775, 535], [900, 535], [930, 640], [945, 655], [953, 672], [953, 712], [900, 714], [775, 714]],
-};
-const SPOKES = 36;
-const CALIBRATE =
-  typeof window !== "undefined" && new URLSearchParams(window.location.search).has("calibrate");
+const ROLLING_RADIUS = 193; // average of both wheels
 
-// Finds the non-transparent area of the PNG, so the overlays work even if the PNG has padding
-function measure(img) {
-  const canvas = document.createElement("canvas");
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0);
-  const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  let minX = width, maxX = 0, maxY = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (data[(y * width + x) * 4 + 3] > 40) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  return { minX, maxX, maxY, W: width, H: height };
-}
+const TAIL_PIVOT = [597.6, 438.7];
+const TAIL_POINTS = "255,136 503,136 562,344 592,373 607,407 607,453 570,457 503,475 255,490";
 
 export default function RealisticCatBike() {
-  const [m, setM] = useState(null);
-  const reduce = useMemo(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    [],
-  );
+  const svgRef = useRef(null);
 
+  // Match the spin to the ride: one turn per tyre circumference travelled, so the wheels never skid.
   useEffect(() => {
-    const img = new Image();
-    img.onload = () => setM(measure(img));
-    img.src = SRC;
+    const svg = svgRef.current;
+    const rider = svg?.closest(".cat-bike-rider");
+    if (!rider) return undefined;
+
+    const sync = () => {
+      const width = rider.offsetWidth;
+      const rideSeconds = parseFloat(getComputedStyle(rider).animationDuration);
+      if (!width || !rideSeconds) return;
+      const distance = window.innerWidth + width * 1.05; // see stockly-ride-across
+      const circumference = 2 * Math.PI * ROLLING_RADIUS * (width / W);
+      svg.style.setProperty("--wheel-turn", `${(rideSeconds * circumference) / distance}s`);
+    };
+
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
   }, []);
 
-  // Until measured (or if it fails) show the plain picture
-  if (!m) return <img src={SRC} alt="" draggable="false" className="block h-auto w-full" />;
-
-  const k = (m.maxX - m.minX) / REF.width;
-  const P = ([x, y]) => [m.minX + (x - REF.left) * k, m.maxY - (REF.bottom - y) * k];
-  const tailPts = TAIL.poly.map(P).map((p) => p.join(",")).join(" ");
-  const [px, py] = P(TAIL.pivot);
-  const img = <image href={SRC} width={m.W} height={m.H} />;
+  const [px, py] = TAIL_PIVOT;
+  const body = <image href={BODY} width={W} height={H} />;
 
   return (
-    <svg viewBox={`0 0 ${m.W} ${m.H}`} className="block h-auto w-full overflow-visible" aria-hidden="true">
+    <svg
+      ref={svgRef}
+      viewBox={`0 0 ${W} ${H}`}
+      className="block h-auto w-full overflow-visible"
+      aria-hidden="true"
+    >
       <defs>
-        <clipPath id="cat-tail-clip"><polygon points={tailPts} /></clipPath>
-        <clipPath id="cat-root-patch"><circle cx={px} cy={py} r={11 * k} /></clipPath>
-        <mask id="cat-no-tail" maskUnits="userSpaceOnUse" x="0" y="0" width={m.W} height={m.H}>
-          <rect width={m.W} height={m.H} fill="#fff" />
-          <polygon points={tailPts} fill="#000" />
+        <radialGradient id="cat-bike-shadow">
+          <stop offset="0" stopColor="#040a07" stopOpacity="0.85" />
+          <stop offset="0.45" stopColor="#040a07" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#040a07" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="cat-tail-clip"><polygon points={TAIL_POINTS} /></clipPath>
+        <clipPath id="cat-root-patch"><circle cx={px} cy={py} r="22" /></clipPath>
+        <mask id="cat-no-tail" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+          <rect width={W} height={H} fill="#fff" />
+          <polygon points={TAIL_POINTS} fill="#000" />
         </mask>
       </defs>
 
-      {/* 1. Tail: the clip lives INSIDE the rotating group, so the cut-out turns with the tail */}
-      <g>
-        {!reduce && (
-          <animateTransform
-            attributeName="transform"
-            type="rotate"
-            values={`-4 ${px} ${py};7 ${px} ${py};-4 ${px} ${py}`}
-            keyTimes="0;0.5;1"
-            calcMode="spline"
-            keySplines=".45 0 .55 1;.45 0 .55 1"
-            dur="1.4s"
-            repeatCount="indefinite"
-          />
-        )}
-        <g clipPath="url(#cat-tail-clip)">{img}</g>
+      {/* Shadows on the road: one soft pool under the bike, one tight contact patch per tyre */}
+      <g fill="url(#cat-bike-shadow)">
+        <ellipse cx="820" cy="990" rx="620" ry="34" opacity="0.7" />
+        {WHEELS.map(({ id, cx, cy, ry }) => (
+          <ellipse key={id} cx={cx} cy={cy + ry} rx="120" ry="13" />
+        ))}
       </g>
 
-      {/* 2. Body without the tail, plus a tiny static patch that hides the seam at the root */}
-      <g mask="url(#cat-no-tail)">{img}</g>
-      <g clipPath="url(#cat-root-patch)">{img}</g>
-
-      {/* 3. Wheels: motion-blur ring + rotating spokes over the photo wheel */}
-      {WHEELS.map((w) => {
-        const [cx, cy] = P([w.x, w.y]);
-        const r = w.r * k;
-        const ri = r * 0.16;
-        const ring =
-          `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0` +
-          `M${cx - ri} ${cy}a${ri} ${ri} 0 1 0 ${2 * ri} 0a${ri} ${ri} 0 1 0 ${-2 * ri} 0Z`;
-        return (
-          <g key={w.id}>
-            <path d={ring} fillRule="evenodd" fill="#0f2119" opacity="0.28" />
-            <g stroke="#cfc8b4" strokeWidth={1.1 * k} strokeLinecap="round" opacity="0.6">
-              {!reduce && (
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  from={`0 ${cx} ${cy}`}
-                  to={`360 ${cx} ${cy}`}
-                  dur="0.9s"
-                  repeatCount="indefinite"
-                />
-              )}
-              {Array.from({ length: SPOKES }, (_, i) => {
-                const a = (i / SPOKES) * Math.PI * 2;
-                return (
-                  <line
-                    key={i}
-                    x1={cx + Math.cos(a) * ri} y1={cy + Math.sin(a) * ri}
-                    x2={cx + Math.cos(a) * r * 0.97} y2={cy + Math.sin(a) * r * 0.97}
-                  />
-                );
-              })}
-            </g>
+      {/* 1. Wheels, behind the frame. The ellipse scale stays outside the spin, so they don't wobble. */}
+      {WHEELS.map(({ id, cx, cy, rx, ry }) => (
+        <g key={id} transform={`translate(${cx} ${cy}) scale(${rx / TYRE_RADIUS} ${ry / TYRE_RADIUS})`}>
+          <g className="cat-bike-wheel">
+            <image
+              href={WHEEL}
+              x={-WHEEL_HALF}
+              y={-WHEEL_HALF}
+              width={WHEEL_HALF * 2}
+              height={WHEEL_HALF * 2}
+            />
           </g>
-        );
-      })}
-
-      {/* Open /xyz?calibrate to see where the overlays sit */}
-      {CALIBRATE && (
-        <g fill="none" stroke="red" strokeWidth={2 * k}>
-          <polygon points={tailPts} />
-          <circle cx={px} cy={py} r={5 * k} fill="red" />
-          {WHEELS.map((w) => {
-            const [cx, cy] = P([w.x, w.y]);
-            return <circle key={w.id} cx={cx} cy={cy} r={w.r * k} />;
-          })}
         </g>
-      )}
+      ))}
+
+      {/* 2. Tail: the clip lives INSIDE the rotating group, so the cut-out turns with the tail */}
+      <g className="cat-bike-tail" style={{ transformOrigin: `${px}px ${py}px` }}>
+        <g clipPath="url(#cat-tail-clip)">{body}</g>
+      </g>
+
+      {/* 3. Cat and frame without the tail, plus a tiny static patch that hides the seam at the root */}
+      <g mask="url(#cat-no-tail)">{body}</g>
+      <g clipPath="url(#cat-root-patch)">{body}</g>
     </svg>
   );
 }

@@ -10,7 +10,7 @@ export default function NotFound() {
 
   return (
     <main
-      className="stockly-not-found relative isolate flex min-h-[calc(100svh-4rem)] flex-col items-center justify-between overflow-hidden bg-cover bg-center px-5 pb-8 pt-16 text-center sm:min-h-screen sm:pt-20"
+      className="stockly-not-found relative isolate flex min-h-svh flex-col items-center justify-between overflow-hidden bg-cover bg-center pt-16 text-center sm:min-h-screen sm:pt-20"
       style={{ backgroundImage: `url(${notFoundImage})` }}
     >
       {/* Preserve the existing forest photograph; this graded overlay makes the art feel lit by it. */}
@@ -27,7 +27,7 @@ export default function NotFound() {
         className="absolute inset-x-0 bottom-[18%] -z-10 h-28 bg-gradient-to-t from-[#17291d]/55 to-transparent blur-xl"
       />
 
-      <section className="relative z-10 mx-auto w-full max-w-2xl">
+      <section className="relative z-10 mx-auto w-full max-w-2xl px-5">
         <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[#f0e4c8] shadow-lg backdrop-blur-sm">
           <Compass size={20} strokeWidth={1.8} aria-hidden="true" />
         </div>
@@ -53,12 +53,10 @@ export default function NotFound() {
 
       {/* Animated cat and bicycle — one unified rider */}
       <div className="cat-bike-track" aria-hidden="true">
+        <div className="cat-bike-road" />
         <div className="cat-bike-rider">
-          <div className="cat-bike-bob">
-            <RealisticCatBike />
-          </div>
+          <RealisticCatBike />
         </div>
-        <div className="cat-bike-ground" />
       </div>
     </main>
   );

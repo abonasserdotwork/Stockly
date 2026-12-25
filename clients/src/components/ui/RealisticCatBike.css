@@ -1,0 +1,18 @@
+.cat-bike-wheel {
+  transform-origin: 0 0; /* the wheel image is centred on its group's origin */
+  animation: cat-bike-wheel-spin var(--wheel-turn, 2.4s) linear infinite;
+}
+
+.cat-bike-tail { animation: cat-bike-tail-sway 0.7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+
+@keyframes cat-bike-wheel-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes cat-bike-tail-sway {
+  from { transform: rotate(-4deg); }
+  to   { transform: rotate(7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-bike-wheel, .cat-bike-tail { animation: none; }
+}

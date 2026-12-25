@@ -5,17 +5,20 @@ const PORT = process.env.PORT || 5000;
 const clientOrigin = process.env.CLIENT_URL?.trim().replace(/\/+$/, "") || "http://localhost:5173";
 const app = express();
 const { uploadsDirectory } = require("./utils/uploadPaths");
+const { apiRateLimit } = require("./middlewares/rateLimit.middleware");
 
 //MIDDLEWARES
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 const cookieParser = require("cookie-parser");
 const { connectDB } = require("./config/db.config");
 
-app.use(express.json());
+app.set("trust proxy", 1);
 app.use(cors({
     origin: clientOrigin,
     credentials: true,
 }));
+app.use("/api", apiRateLimit);
+app.use(express.json());
 app.use(cookieParser());
 app.use(
     "/uploads",

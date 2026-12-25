@@ -58,6 +58,17 @@ const protect = async (req, res, next) => {
     }
 };
 
+const optionalProtect = (req, res, next) => {
+    const hasBearerToken = req.headers.authorization?.startsWith("Bearer ");
+    const hasAuthCookie = req.cookies?.accessToken || req.cookies?.refreshToken;
+
+    if (!hasBearerToken && !hasAuthCookie) {
+        return next();
+    }
+
+    return protect(req, res, next);
+};
+
 const adminOnly = (req, res, next) => {
     if (!req.user) {
         return res.status(401).json({
@@ -88,6 +99,7 @@ const authenticateAPI = (req, res, next) => {
 
 module.exports = {
     protect,
+    optionalProtect,
     adminOnly,
     authenticateAPI
 };

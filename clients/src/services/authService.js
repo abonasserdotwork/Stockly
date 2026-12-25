@@ -38,7 +38,7 @@ export async function resetPassword({ email, code, password, confirmPassword }) 
 
 export async function getMe() {
   const { data } = await axiosClient.get("/auth/me");
-  return data.user;
+  return data.user ?? null;
 }
 
 export async function logout() {

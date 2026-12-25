@@ -129,7 +129,7 @@ const registerUser = async (req, res) => {
         .select("+emailVerificationLastSentAt");
 
     if (user && user.isEmailVerified) {
-        return res.status(400).json({ success: false, message: "User already exists" });
+        return res.status(200).json({ success: false, message: "User already exists" });
     }
 
     if (!user) {
@@ -166,7 +166,7 @@ const verifyEmail = async (req, res) => {
     );
 
     if (!user) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Invalid or expired verification code.",
         });
@@ -188,7 +188,7 @@ const verifyEmail = async (req, res) => {
         user.emailVerificationExpiresAt = null;
         user.emailVerificationAttempts = 0;
         await user.save();
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Verification code expired. Request a new one.",
         });
@@ -204,7 +204,7 @@ const verifyEmail = async (req, res) => {
     if (!otpMatches(user.emailVerificationCodeHash, code, "email-verification")) {
         user.emailVerificationAttempts += 1;
         await user.save();
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Incorrect verification code.",
         });
@@ -323,7 +323,7 @@ const resetPassword = async (req, res) => {
         !user.passwordResetCodeHash ||
         !user.passwordResetExpiresAt
     ) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Invalid or expired password reset code.",
         });
@@ -334,7 +334,7 @@ const resetPassword = async (req, res) => {
         user.passwordResetExpiresAt = null;
         user.passwordResetAttempts = 0;
         await user.save();
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Password reset code expired. Request a new one.",
         });
@@ -350,7 +350,7 @@ const resetPassword = async (req, res) => {
     if (!otpMatches(user.passwordResetCodeHash, code, "password-reset")) {
         user.passwordResetAttempts += 1;
         await user.save();
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Incorrect password reset code.",
         });
@@ -379,12 +379,12 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ email })
         .select("+password +emailVerificationLastSentAt");
     if (!user) {
-        return res.status(400).json({ success: false, message: "Invalid email or password" });
+        return res.status(200).json({ success: false, message: "Invalid email or password" });
     }
 
     const isMatch = await user.matchPassword(password);
     if (!isMatch) {
-        return res.status(400).json({ success: false, message: "Invalid email or password" });
+        return res.status(200).json({ success: false, message: "Invalid email or password" });
     }
 
     if (!user.isEmailVerified) {
@@ -559,9 +559,8 @@ const logoutUser = async (req, res) => {
 
 const getCurrentUser = async (req, res) => {
     if (!req.user) {
-        return res.status(401).json({
-            success: false,
-            message: "You need to log in.",
+        return res.status(200).json({
+            user: null,
         });
     }
 

@@ -32,7 +32,7 @@ const updateProfile = async (req, res) => {
         : "";
 
     if (name.length < 3 || name.length > 80) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Name must be between 3 and 80 characters.",
         });
@@ -72,14 +72,14 @@ const requestEmailChange = async (req, res) => {
         : "";
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Enter a valid email address.",
         });
     }
 
     if (email === req.user.email.toLowerCase()) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "This is already your current email address.",
         });
@@ -171,7 +171,7 @@ const verifyEmailChange = async (req, res) => {
         : "";
 
     if (!/^\d{6}$/.test(code)) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Enter a valid six-digit code.",
         });
@@ -189,7 +189,7 @@ const verifyEmailChange = async (req, res) => {
         !user.emailVerificationCodeHash ||
         !user.emailVerificationExpiresAt
     ) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "No pending email verification was found.",
         });
@@ -203,7 +203,7 @@ const verifyEmailChange = async (req, res) => {
 
         await user.save();
 
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Verification code expired. Request a new one.",
         });
@@ -227,7 +227,7 @@ const verifyEmailChange = async (req, res) => {
         user.emailVerificationAttempts += 1;
         await user.save();
 
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Incorrect verification code.",
         });
@@ -268,7 +268,7 @@ const verifyEmailChange = async (req, res) => {
 
 const uploadAvatar = async (req, res) => {
     if (!req.file) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Please select an image.",
         });
@@ -382,7 +382,7 @@ const updateNotifications = async (req, res) => {
     }
 
     if (Object.keys(updates).length === 0) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "No valid notification preferences were supplied.",
         });
@@ -428,14 +428,14 @@ const changePassword = async (req, res) => {
         typeof currentPassword !== "string" ||
         typeof newPassword !== "string"
     ) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Both password fields are required.",
         });
     }
 
     if (newPassword.length < 6) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "New password must contain at least 6 characters.",
         });
@@ -453,7 +453,7 @@ const changePassword = async (req, res) => {
     const matches = await user.matchPassword(currentPassword);
 
     if (!matches) {
-        return res.status(400).json({
+        return res.status(200).json({
             success: false,
             message: "Your current password is incorrect.",
         });

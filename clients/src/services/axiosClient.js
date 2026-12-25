@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+const baseURL = import.meta.env.PROD
+  ? "/api"
+  : import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 const apiKey = import.meta.env.VITE_API_KEY;
 const apiKeyHeaders = apiKey ? { "x-api-key": apiKey } : {};
 
@@ -32,7 +34,15 @@ const NO_RETRY = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logou
 
 // If a request fails with 401, refresh the token once and repeat the request
 axiosClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.success === false) {
+      const error = new Error(response.data.message || "Request failed.");
+      error.response = response;
+      return Promise.reject(error);
+    }
+
+    return response;
+  },
   async (error) => {
     const original = error.config;
     const skip = NO_RETRY.some((p) => original?.url?.startsWith(p));

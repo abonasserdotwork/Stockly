@@ -19,24 +19,24 @@ const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const sendDuplicate = (res) =>
   res.status(409).json({ success: false, message: "A product with this SKU already exists." });
 
-// Validates the route's product ID and sends a 400 response when invalid.
+// Validates the route's product ID and sends a failure response when invalid.
 const checkId = (req, res) => {
   if (mongoose.isValidObjectId(req.params.id)) return true;
-  res.status(400).json({ success: false, message: "Invalid product id" });
+  res.status(200).json({ success: false, message: "Invalid product id" });
   return false;
 };
 
 // Checks whether the requested category exists and reports an error if not.
 const categoryExists = async (id, res) => {
   if (await Category.exists({ _id: id })) return true;
-  res.status(400).json({ success: false, message: "Category not found" });
+  res.status(200).json({ success: false, message: "Category not found" });
   return false;
 };
 
 const supplierExists = async (id, res) => {
   if (!id) return true;
   if (await Supplier.exists({ _id: id })) return true;
-  res.status(400).json({ success: false, message: "Supplier not found" });
+  res.status(200).json({ success: false, message: "Supplier not found" });
   return false;
 };
 

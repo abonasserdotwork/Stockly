@@ -19,20 +19,25 @@ const {
     requestPasswordResetValidator,
     resetPasswordValidator,
 } = require("../validators/auth.validator.js");
-const { protect, adminOnly  } = require("../middlewares/auth.middleware.js");
+const { protect, optionalProtect, adminOnly } = require("../middlewares/auth.middleware.js");
 const { validate } = require("../middlewares/validate.middleware.js");
+const {
+    loginRateLimit,
+    otpRequestRateLimit,
+    otpVerificationRateLimit,
+} = require("../middlewares/rateLimit.middleware.js");
 
 
 
-router.post("/register", registerValidator, validate, registerUser);
-router.post("/verify-email", verifyEmailValidator, validate, verifyEmail);
-router.post("/resend-verification", resendEmailVerificationValidator, validate, resendEmailVerification);
-router.post("/forgot-password", requestPasswordResetValidator, validate, requestPasswordReset);
-router.post("/reset-password", resetPasswordValidator, validate, resetPassword);
-router.post("/login", loginValidator, validate, loginUser);
+router.post("/register", otpRequestRateLimit, registerValidator, validate, registerUser);
+router.post("/verify-email", otpVerificationRateLimit, verifyEmailValidator, validate, verifyEmail);
+router.post("/resend-verification", otpRequestRateLimit, resendEmailVerificationValidator, validate, resendEmailVerification);
+router.post("/forgot-password", otpRequestRateLimit, requestPasswordResetValidator, validate, requestPasswordReset);
+router.post("/reset-password", otpVerificationRateLimit, resetPasswordValidator, validate, resetPassword);
+router.post("/login", loginRateLimit, loginValidator, validate, loginUser);
 router.post("/refresh", refreshUser);
 router.post("/logout", logoutUser);
-router.get("/me", protect, getCurrentUser);
+router.get("/me", optionalProtect, getCurrentUser);
 router.get("/meAdmin", protect, adminOnly, getCurrentUser);
 
 

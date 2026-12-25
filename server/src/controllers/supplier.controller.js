@@ -3,7 +3,7 @@ const Supplier = require("../models/supplier.model.js");
 
 const checkId = (req, res) => {
   if (mongoose.isValidObjectId(req.params.id)) return true;
-  res.status(400).json({ success: false, message: "Invalid supplier id" });
+  res.status(200).json({ success: false, message: "Invalid supplier id" });
   return false;
 };
 
